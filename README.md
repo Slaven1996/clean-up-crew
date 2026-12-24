@@ -1,6 +1,6 @@
 # Clean-up crew
 
-This project is just getting started, and there is no code here yet.
+Clean-up crew is going to be a game. The project is just getting started, and there is no code here yet.
 
 ## Getting the repository
 
