@@ -7,13 +7,15 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "bench": "node bench/run.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.1",
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "playwright-core": "^1.66.1",
     "vite": "^8.4.6"
   }
 }

@@ -29,7 +29,7 @@ npm install
 npm run dev
 ```
 
-`npm test` runs the tests and `npm run build` writes the released version to `dist/`.
+`npm test` runs the tests and `npm run build` writes the released version to `dist/`. `npm run bench` [measures performance](bench/README.md).
 
 ## Where things are
 
@@ -41,6 +41,7 @@ npm run dev
 | `src/textures.js` | All textures, drawn in code |
 | `src/player.js` | Walking, looking and collisions |
 | `src/main.js` | The game loop, winning and restarting |
+| `bench/` | The performance benchmark |
 
 ## Deployment
 
