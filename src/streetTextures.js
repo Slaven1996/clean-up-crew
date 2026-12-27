@@ -56,22 +56,32 @@ function bake({ seed, color, height, alpha, light, relief, grain, mottle }) {
   const painted = height.getImageData(0, 0, width, rows).data;
   const opacity = alpha?.getImageData(0, 0, width, rows).data;
 
+  // Every load runs this for millions of pixels, so the inner loop avoids calls and divisions.
   const heights = new Float32Array(width * rows);
-  for (let i = 0; i < heights.length; i++) heights[i] = painted[i * 4] + (random() - 0.5) * grain;
+  const grains = Float32Array.from({ length: 65521 }, () => (random() - 0.5) * grain); // a prime, so rows differ
+  for (let i = 0; i < heights.length; i++) heights[i] = painted[i * 4] + grains[i % grains.length];
 
+  const lightX = light[0] * relief;
+  const lightY = light[1] * relief;
+  const wrap = NOISE_SIZE - 1;
   for (let y = 0; y < rows; y++) {
+    const row = y * width;
     const above = ((y + rows - 1) % rows) * width;
     const below = ((y + 1) % rows) * width;
+    const fine = (y & wrap) * NOISE_SIZE;
+    const broad = ((y >> 2) & wrap) * NOISE_SIZE;
     for (let x = 0; x < width; x++) {
-      const i = y * width + x;
-      const slopeX = heights[y * width + ((x + 1) % width)] - heights[y * width + ((x + width - 1) % width)];
-      const slopeY = heights[below + x] - heights[above + x];
-      const shade = -(slopeX * light[0] + slopeY * light[1]) * relief;
-      const blotch = cloud[(y % NOISE_SIZE) * NOISE_SIZE + (x % NOISE_SIZE)]
-        + cloud[((y >> 2) % NOISE_SIZE) * NOISE_SIZE + ((x >> 2) % NOISE_SIZE)];
-      const brightness = 1 + Math.max(-0.6, Math.min(0.6, shade)) + blotch * mottle;
-      for (let c = 0; c < 3; c++) pixels[i * 4 + c] *= brightness;
-      pixels[i * 4 + 3] = opacity ? opacity[i * 4] : 255;
+      const i = row + x;
+      const left = row + (x === 0 ? width - 1 : x - 1);
+      const right = row + (x === width - 1 ? 0 : x + 1);
+      let shade = (heights[left] - heights[right]) * lightX + (heights[above + x] - heights[below + x]) * lightY;
+      shade = shade > 0.6 ? 0.6 : shade < -0.6 ? -0.6 : shade;
+      const brightness = 1 + shade + (cloud[fine + (x & wrap)] + cloud[broad + ((x >> 2) & wrap)]) * mottle;
+      const p = i * 4;
+      pixels[p] *= brightness;
+      pixels[p + 1] *= brightness;
+      pixels[p + 2] *= brightness;
+      pixels[p + 3] = opacity ? opacity[p] : 255;
     }
   }
   // Raw pixels, because a canvas forgets the color of see-through pixels, which
@@ -187,13 +197,16 @@ export function createAsphaltTexture() {
   const random = createRandom(51);
   const color = createLayer(size, size, '#56585b');
   const height = createLayer(size, size, 'rgb(110,110,110)');
-  for (let i = 0; i < 26000; i++) {
-    const [x, y, r] = [random() * size, random() * size, 1 + random() * 1.7];
+  // Sixteen kinds of stone, because changing the brush for each stone is slow.
+  for (let kind = 0; kind < 16; kind++) {
     const tone = 62 + random() * 52;
     color.fillStyle = `rgb(${tone + random() * 7},${tone + 2},${tone + 4})`;
-    color.fillRect(x, y, r * 1.5, r * 1.3);
     height.fillStyle = `rgb(${[0, 0, 0].fill(118 + random() * 36)})`;
-    height.fillRect(x, y, r * 1.5, r * 1.3);
+    for (let i = 0; i < 1600; i++) {
+      const [x, y, r] = [random() * size, random() * size, 1 + random() * 1.7];
+      color.fillRect(x, y, r * 1.5, r * 1.3);
+      height.fillRect(x, y, r * 1.5, r * 1.3);
+    }
   }
   return repeating(bake({
     seed: 52, color, height, light: GROUND_LIGHT, relief: 0.0055, grain: 16, mottle: 0.1,
