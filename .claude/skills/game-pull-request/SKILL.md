@@ -65,26 +65,51 @@ For each relevant item, state the concern, what the change does about it, and wh
 
 ### 5. Performance
 
+**The target is 120 FPS, which leaves 8.33 ms for each frame.** Measure how long the render loop takes against that budget. Do not judge by FPS alone: the display caps it, and a machine without a GPU gives a number that says nothing about players.
+
 Before and after numbers are required for any change that can affect the running game or its build: engine, code, assets, shaders, dependencies or settings.
 
-| Metric | Notes |
-| --- | --- |
-| Average FPS | Turn off the frame cap and vsync, or say they were on |
-| Frame time, 95th and 99th percentile (ms) | Shows stutter that average FPS hides |
-| Peak memory (MB) | During the same scene |
-| Load time (s) | From launch to playable |
-| Build or download size (MB) | Release build |
+#### Measure
 
-Add metrics that fit the change, such as draw calls, physics step time, or network traffic.
+Run `npm run bench` on release builds of both sides. If a build is too old to have the command, serve that build and point the current benchmark at it.
 
-- Use the same machine, release build, settings, scene and duration for both sides.
-- Run each side at least three times and report the median.
-- Record the hardware, resolution, scene and commits so that someone can repeat it.
-- Measure the busiest scene the change affects, not an empty one.
-- Explain any metric that is more than 5% worse, and count it in the risk level. If the runs vary by more than the difference, call it inconclusive.
-- On a machine without a real GPU, label FPS and frame times as not representative of players' hardware.
-- Use the project's benchmark if there is one. If not, describe how you measured, and suggest adding a repeatable benchmark.
-- If there is no earlier playable version, write "No baseline" under Before and record After as the first baseline.
+First read the graphics card name that the browser reports (`UNMASKED_RENDERER_WEBGL`), and put it in the pull request. It decides what the numbers can show:
+
+| | Real GPU, such as a laptop | No GPU, such as a cloud sandbox |
+| --- | --- | --- |
+| Renderer name | Names a graphics card | Says SwiftShader, llvmpipe or similar |
+| Render loop time (CPU) | Yes | Yes, compared only with "before" on the same sandbox |
+| GPU time | Yes | Write "Not available" |
+| Time between frames, and FPS | Yes, on a display faster than 120 Hz | Write "Not available" |
+| Can it show that 120 FPS is met? | Yes | No. It can only show whether the game's own code got slower. |
+
+- **Render loop time** is the time spent inside the game's `requestAnimationFrame` callback.
+- **GPU time** is the time the graphics card spends on the frame (`EXT_disjoint_timer_query_webgl2`). The callback does not include it.
+- **Time between frames** catches delays that neither timer sees. Both can fit the budget while frames still arrive late.
+
+Rules for a fair comparison:
+
+- Use the same machine, graphics card, browser, window size, scene and duration for both sides. A laptop can have two graphics cards, and the browser may pick the slower one.
+- With a real GPU, leave vsync and the frame cap **on**. With them off, the callback waits for the GPU and looks far slower than it is.
+- Without a GPU, do not wait for the screen between frames. Run the loop for a fixed number of frames, with drawing skipped.
+- Measure the busiest scene the change affects, not an empty one. Run each side at least three times and report the median.
+- If the change affects drawing (models, textures, shaders, lights, shadows, resolution) and there was no GPU, the main cost was not measured. Say so in the verdict and ask for a run on a real GPU before merging.
+
+#### Judge
+
+- **Over budget:** the 95th percentile of render loop time, GPU time or time between frames is above 8.33 ms. Say so first, and whether "before" was over too.
+- **Slower:** any of those times grew by more than 0.4 ms, which is 5% of the budget. Explain why, and count it in the risk level.
+- **Inconclusive:** the runs vary by more than the difference between the two sides.
+- For memory, load time and build size, explain anything more than 5% worse.
+
+For scale, this is `main` at `dd4c660` on Slaven's laptop (Windows, 144 Hz display, 1920x1010, vsync on). Do not use it as "before" for a run on another machine.
+
+| Median / 95th percentile (ms) | Intel Iris Xe (Chrome's default) | NVIDIA RTX 3050 Ti |
+| --- | --- | --- |
+| Render loop time | 0.53 / 0.72 | 0.42 / 0.60 |
+| GPU time | 4.86 / 6.83 | 0.63 / 3.66 |
+| Time between frames | 7.89 / 10.25 | 6.95 / 7.14 |
+| Frames over budget | 39% | 0% |
 
 For a change that cannot affect the game or build, such as docs only, write "No performance impact expected" and why. If measurement was needed but not possible, write "Not measured", give the reason, and keep the pull request as a draft.
 
@@ -121,14 +146,16 @@ For a change that cannot affect the game or build, such as docs only, write "No 
 
 | Metric | Before | After | Change |
 | --- | --- | --- | --- |
-| Average FPS | | | |
-| Frame time, 95th percentile (ms) | | | |
-| Frame time, 99th percentile (ms) | | | |
+| Render loop time, median / 95th / 99th percentile (ms) | | | |
+| GPU time, median / 95th / 99th percentile (ms) | | | |
+| Time between frames, median / 95th / 99th percentile (ms) | | | |
+| Frames over 8.33 ms (%) | | | |
+| Average FPS, for reference | | | |
 | Peak memory (MB) | | | |
-| Load time (s) | | | |
+| Load time (s), from launch to playable | | | |
 | Build size (MB) | | | |
 
-**Measured on:** <Hardware, resolution, scene, duration, number of runs, before and after commits>
+**Measured on:** <Machine, graphics card name from the browser, display refresh rate, resolution, scene, duration, number of runs, before and after commits>
 
-**Verdict:** <Better, worse, no meaningful change or inconclusive, and why>
+**Verdict:** <Within the 8.33 ms budget, over it, or not shown because there was no GPU. Then better, worse, no meaningful change or inconclusive, and why>
 ```
