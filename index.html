@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clean-up crew</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div id="hud" hidden>
+      <div id="progress">
+        <p><strong id="stains-left"></strong> <span id="stains-label"></span></p>
+        <div id="progress-track"><div id="progress-fill"></div></div>
+      </div>
+      <div id="crosshair"></div>
+      <p id="target"></p>
+      <ol id="tools"></ol>
+    </div>
+
+    <div id="overlay">
+      <main>
+        <h1 id="overlay-title">Clean-up crew</h1>
+        <p id="overlay-text"></p>
+        <dl id="controls">
+          <div><dt>W A S D</dt><dd>Walk</dd></div>
+          <div><dt>Shift</dt><dd>Run</dd></div>
+          <div><dt>Mouse</dt><dd>Look</dd></div>
+          <div><dt>Hold click</dt><dd>Clean</dd></div>
+          <div><dt>1 2 3</dt><dd>Switch tool</dd></div>
+          <div><dt>Esc</dt><dd>Pause</dd></div>
+        </dl>
+        <button id="play" type="button">Start cleaning</button>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
