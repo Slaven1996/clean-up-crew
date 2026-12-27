@@ -1,5 +1,6 @@
 import { CARRY_LIMIT } from './carry.js';
 import { bestToolFor, STAIN_NAMES, TOOLS } from './tools.js';
+import { ABILITIES } from './abilities/index.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -17,6 +18,16 @@ export function createHud() {
     $('tools').append(item);
     return item;
   });
+
+  for (const { control } of ABILITIES) {
+    const row = document.createElement('div');
+    const key = document.createElement('dt');
+    const action = document.createElement('dd');
+    key.textContent = control.key;
+    action.textContent = control.action;
+    row.append(key, action);
+    $('look-control').before(row);
+  }
 
   return {
     showPlaying(playing) {

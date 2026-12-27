@@ -6,18 +6,9 @@ Play it at <https://slaven1996.github.io/clean-up-crew/>. You need a keyboard an
 
 ## Controls
 
-| Key | Action |
-| --- | --- |
-| W A S D | Walk (hold Shift to run) |
-| Mouse | Look |
-| Hold left click | Clean |
-| E | Pick up trash, or drop what you carry in a bin |
-| 1 | Pressure washer: long reach, best on grime |
-| 2 | Broom: best on dirt |
-| 3 | Mop: best on spills |
-| Esc | Pause |
+The start screen lists every key.
 
-Any tool can clean any stain, but the wrong one takes four times as long.
+The pressure washer reaches far and is best on grime. The broom is best on dirt and the mop on spills. Any tool can clean any stain, but the wrong one takes four times as long.
 
 You can carry five pieces of trash at a time. Drop them in a trash can on the street, or at a marked drop-off: the dumpster or the wheelie bins.
 
@@ -36,18 +27,7 @@ npm run dev
 
 ## Where things are
 
-| File | What it holds |
-| --- | --- |
-| `src/world.js` | The street, houses, props and lighting |
-| `src/stains.js` | The list of stains and where they are |
-| `src/tools.js` | Each tool's reach, brush size and speed |
-| `src/trash.js` | Where the trash and bins are, picking up and dropping |
-| `src/trashModels.js` | The trash and bin models and their textures |
-| `src/carry.js` | How much trash the player can carry, and what counts as binned |
-| `src/textures.js` | All other textures, drawn in code |
-| `src/player.js` | Walking, looking and collisions |
-| `src/main.js` | The game loop, winning and restarting |
-| `bench/` | The performance benchmark |
+The game is in `src/`, starting at `src/main.js`, with one file for each part of the game, named after what it holds. Things the player can do, such as jumping, are in `src/abilities/`. The performance benchmark is in `bench/`.
 
 ## Deployment
 
