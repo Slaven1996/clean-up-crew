@@ -37,14 +37,12 @@ const { values: options } = parseArgs({
     before: { type: 'string' },
     runs: { type: 'string', default: '3' },
     gpu: { type: 'string', default: 'both' },
-    tool: { type: 'string', default: '1' },
     headless: { type: 'boolean', default: process.platform === 'linux' && !process.env.DISPLAY },
   },
 });
 const runs = Number(options.runs);
 if (!Number.isInteger(runs) || runs < 1) throw new Error('--runs must be a whole number above 0');
 if (options.gpu !== 'both' && !GPU_FLAGS[options.gpu]) throw new Error('--gpu must be default, high, none or both');
-if (!['1', '2', '3'].includes(options.tool)) throw new Error('--tool must be 1, 2 or 3');
 
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'clean-up-crew-bench-'));
@@ -101,7 +99,7 @@ async function measure(url, gpu) {
     await page.addInitScript(install);
     await page.goto(url);
     await page.waitForFunction(() => window.game && window.bench.loadMs);
-    const sample = await page.evaluate(play, { ...SCENE, tool: options.tool });
+    const sample = await page.evaluate(play, SCENE);
     if (errors.length) throw new Error(`The game reported an error: ${errors[0]}`);
     if (sample.scrubbed < sample.stains) {
       console.warn(`Warning: only ${sample.scrubbed} of ${sample.stains} stains were cleaned, so this run did less work than usual.`);
@@ -196,12 +194,11 @@ const output = {
   chrome: [...samples.values()][0].after[0].chrome,
   headless: options.headless,
   runs,
-  tool: options.tool,
   targetFps: TARGET_FPS,
   results,
 };
 for (const result of results) report(result);
-console.log(`\n${commits.before ? `Before: ${commits.before}. After: ${commits.after}` : `Commit: ${commits.after}`}. ${output.machine}. Chrome ${output.chrome}, ${results[0].resolution}${options.headless ? ', headless' : ''}. Tool ${options.tool}. Median of ${runs} runs.`);
+console.log(`\n${commits.before ? `Before: ${commits.before}. After: ${commits.after}` : `Commit: ${commits.after}`}. ${output.machine}. Chrome ${output.chrome}, ${results[0].resolution}${options.headless ? ', headless' : ''}. Median of ${runs} runs.`);
 
 const saved = path.join(root, 'bench-results', `${output.date.replace(/[:.]/g, '-')}.json`);
 fs.mkdirSync(path.dirname(saved), { recursive: true });
