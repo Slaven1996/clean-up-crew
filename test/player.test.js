@@ -51,3 +51,17 @@ test('restarting the level stands the player up', () => {
   player.respawn();
   assert.equal(player.camera.position.y, standing);
 });
+
+test('jumping while crouched adds the jump to the crouched height', () => {
+  const player = createPlayer();
+  press('keydown', 'KeyC');
+  play(player, 1);
+  const crouched = player.camera.position.y;
+  press('keydown', 'Space');
+  let peak = crouched;
+  for (let i = 0; i < 30; i++) {
+    player.update(1 / 60);
+    peak = Math.max(peak, player.camera.position.y);
+  }
+  assert.ok(Math.abs(peak - crouched - 1.1) < 0.03, `${peak - crouched} m`);
+});
