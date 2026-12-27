@@ -29,7 +29,7 @@ const REGIONS = { // x, y, width, height on the sheet
 function drawSheet() {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = SHEET;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const ctx = canvas.getContext('2d');
   const random = createRandom(77);
 
   // Draws in a region's own coordinates and never outside it.
