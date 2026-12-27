@@ -10,6 +10,7 @@ Play it at <https://slaven1996.github.io/clean-up-crew/>. You need a keyboard an
 | --- | --- |
 | W A S D | Walk (hold Shift to run) |
 | Hold C | Crouch |
+| Space | Jump |
 | Mouse | Look |
 | Hold left click | Clean |
 | 1 | Pressure washer: long reach, best on grime |
@@ -40,7 +41,8 @@ npm run dev
 | `src/stains.js` | The list of stains and where they are |
 | `src/tools.js` | Each tool's reach, brush size and speed |
 | `src/textures.js` | All textures, drawn in code |
-| `src/player.js` | Walking, crouching, looking and collisions |
+| `src/player.js` | Walking, jumping, crouching, looking and collisions |
+| `src/jump.js` | How high and how fast a jump is |
 | `src/main.js` | The game loop, winning and restarting |
 | `bench/` | The performance benchmark |
 

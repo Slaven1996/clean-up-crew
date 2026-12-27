@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { moveWithCollisions } from './collision.js';
+import { Jump } from './jump.js';
 import { SPAWN } from './world.js';
 
 const EYE_HEIGHT = 1.7;
@@ -17,6 +18,7 @@ export class Player {
     this.controls = new PointerLockControls(camera, element);
     this.keys = new Set();
     this.velocity = new THREE.Vector3();
+    this.jump = new Jump();
 
     addEventListener('keydown', (event) => this.keys.add(event.code));
     addEventListener('keyup', (event) => this.keys.delete(event.code));
@@ -30,10 +32,11 @@ export class Player {
     this.camera.position.set(SPAWN.x, this.eyeHeight, SPAWN.z);
     this.camera.lookAt(...SPAWN.lookAt);
     this.velocity.set(0, 0, 0);
+    this.jump.reset();
   }
 
   get walking() {
-    return this.velocity.length() > 0.5;
+    return !this.jump.airborne && this.velocity.length() > 0.5;
   }
 
   update(dt) {
@@ -57,6 +60,7 @@ export class Player {
 
     const { x, z } = moveWithCollisions(
       this.camera.position, this.velocity.x * dt, this.velocity.z * dt, RADIUS, this.boxes);
-    this.camera.position.set(x, this.eyeHeight, z);
+    this.jump.update(dt, this.keys.has('Space'));
+    this.camera.position.set(x, this.eyeHeight + this.jump.height, z);
   }
 }
