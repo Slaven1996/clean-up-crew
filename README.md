@@ -6,17 +6,9 @@ Play it at <https://slaven1996.github.io/clean-up-crew/>. You need a keyboard an
 
 ## Controls
 
-| Key | Action |
-| --- | --- |
-| W A S D | Walk (hold Shift to run) |
-| Mouse | Look |
-| Hold left click | Clean |
-| 1 | Pressure washer: long reach, best on grime |
-| 2 | Broom: best on dirt |
-| 3 | Mop: best on spills |
-| Esc | Pause |
+The start screen lists every key.
 
-Any tool can clean any stain, but the wrong one takes four times as long.
+The pressure washer reaches far and is best on grime. The broom is best on dirt and the mop on spills. Any tool can clean any stain, but the wrong one takes four times as long.
 
 ## Run it locally
 
@@ -33,16 +25,7 @@ npm run dev
 
 ## Where things are
 
-| File | What it holds |
-| --- | --- |
-| `src/world.js` | The street, houses, props and lighting |
-| `src/stains.js` | The list of stains and where they are |
-| `src/tools.js` | Each tool's reach, brush size and speed |
-| `src/handheld.js` | The tool in the player's hands (the broom's model is in `src/broom.js`) |
-| `src/textures.js` | All textures, drawn in code |
-| `src/player.js` | Walking, looking and collisions |
-| `src/main.js` | The game loop, winning and restarting |
-| `bench/` | The performance benchmark |
+The game is in `src/`, starting at `src/main.js`, with one file for each part of the game, named after what it holds. Things the player can do, such as jumping, are in `src/abilities/`. The performance benchmark is in `bench/`.
 
 ## Deployment
 
