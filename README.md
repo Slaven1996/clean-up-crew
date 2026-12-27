@@ -36,8 +36,8 @@ npm run dev
 | File | What it holds |
 | --- | --- |
 | `src/world.js` | The street, houses, props and lighting |
-| `src/sky.js` | Clouds, birds and airplanes |
 | `src/stains.js` | The list of stains and where they are |
+| `src/sky.js` | Clouds, birds and airplanes |
 | `src/tools.js` | Each tool's reach, brush size and speed |
 | `src/textures.js` | All textures, drawn in code |
 | `src/player.js` | Walking, looking and collisions |

@@ -22,10 +22,10 @@ renderer.shadowMap.needsUpdate = true;
 
 const { scene, boxes, solids } = createWorld();
 const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 120);
-const sky = createSky(scene, renderer);
 const stains = createStains(scene);
 const player = new Player(camera, canvas, boxes);
 const particles = new Particles(scene);
+const sky = createSky(scene, renderer);
 const handheld = new Handheld();
 const hud = createHud();
 
