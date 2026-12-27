@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+import { ABILITIES } from './abilities/index.js';
 import { moveWithCollisions } from './collision.js';
 import { SPAWN } from './world.js';
 
@@ -15,6 +16,7 @@ export class Player {
     this.controls = new PointerLockControls(camera, element);
     this.keys = new Set();
     this.velocity = new THREE.Vector3();
+    this.abilities = ABILITIES.map((Ability) => new Ability());
 
     addEventListener('keydown', (event) => this.keys.add(event.code));
     addEventListener('keyup', (event) => this.keys.delete(event.code));
@@ -27,13 +29,22 @@ export class Player {
     this.camera.position.set(SPAWN.x, EYE_HEIGHT, SPAWN.z);
     this.camera.lookAt(...SPAWN.lookAt);
     this.velocity.set(0, 0, 0);
+    for (const ability of this.abilities) ability.reset();
   }
 
   get walking() {
-    return this.velocity.length() > 0.5;
+    return !this.abilities.some((ability) => ability.airborne) && this.velocity.length() > 0.5;
   }
 
   update(dt) {
+    let eyeHeight = EYE_HEIGHT;
+    let maxSpeed = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ? RUN_SPEED : WALK_SPEED;
+    for (const ability of this.abilities) {
+      ability.update(dt, this.keys);
+      eyeHeight += ability.height;
+      maxSpeed = Math.min(maxSpeed, ability.maxSpeed);
+    }
+
     const axis = (plus, minus) =>
       Number(plus.some((key) => this.keys.has(key))) - Number(minus.some((key) => this.keys.has(key)));
     const ahead = axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']);
@@ -41,13 +52,12 @@ export class Player {
 
     const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
     const forward = new THREE.Vector3().crossVectors(this.camera.up, right);
-    const running = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
     const wanted = forward.multiplyScalar(ahead).addScaledVector(right, side).normalize()
-      .multiplyScalar(running ? RUN_SPEED : WALK_SPEED);
+      .multiplyScalar(maxSpeed);
     this.velocity.lerp(wanted, 1 - Math.exp(-14 * dt));
 
     const { x, z } = moveWithCollisions(
       this.camera.position, this.velocity.x * dt, this.velocity.z * dt, RADIUS, this.boxes);
-    this.camera.position.set(x, EYE_HEIGHT, z);
+    this.camera.position.set(x, eyeHeight, z);
   }
 }
