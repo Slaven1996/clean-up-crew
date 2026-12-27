@@ -65,26 +65,42 @@ For each relevant item, state the concern, what the change does about it, and wh
 
 ### 5. Performance
 
+**The target is 120 FPS, which leaves 8.33 ms for each frame.** Measure how long the render loop takes against that budget. Do not judge by FPS alone: the display caps it, and a machine without a GPU gives a number that says nothing about players.
+
 Before and after numbers are required for any change that can affect the running game or its build: engine, code, assets, shaders, dependencies or settings.
 
-| Metric | Notes |
-| --- | --- |
-| Average FPS | Turn off the frame cap and vsync, or say they were on |
-| Frame time, 95th and 99th percentile (ms) | Shows stutter that average FPS hides |
-| Peak memory (MB) | During the same scene |
-| Load time (s) | From launch to playable |
-| Build or download size (MB) | Release build |
+#### Measure
 
-Add metrics that fit the change, such as draw calls, physics step time, or network traffic.
+Commit your work, then run:
 
-- Use the same machine, release build, settings, scene and duration for both sides.
-- Run each side at least three times and report the median.
-- Record the hardware, resolution, scene and commits so that someone can repeat it.
-- Measure the busiest scene the change affects, not an empty one.
-- Explain any metric that is more than 5% worse, and count it in the risk level. If the runs vary by more than the difference, call it inconclusive.
-- On a machine without a real GPU, label FPS and frame times as not representative of players' hardware.
-- Use the project's benchmark if there is one. If not, describe how you measured, and suggest adding a repeatable benchmark.
-- If there is no earlier playable version, write "No baseline" under Before and record After as the first baseline.
+```sh
+npm install
+npm run bench -- --before=origin/main
+```
+
+This builds both sides, takes turns measuring them in Chrome, and prints a table with the graphics card name. Nothing needs to be set up on the "before" side. Read `bench/README.md` for the options and for what each number means.
+
+What the numbers can show depends on the machine. The benchmark detects a missing GPU itself:
+
+| | Real GPU, such as a laptop | No GPU, such as a cloud sandbox |
+| --- | --- | --- |
+| Render loop CPU: time in the game's own code | Yes | Yes |
+| GPU: time the graphics card spends drawing | Yes | Not available |
+| Time between frames, and FPS | Yes, on a display faster than 120 Hz | Not available |
+| Can it show that 120 FPS is met? | Yes | No. It can only show whether the game's own code got slower. |
+
+- Take both sides from the same run of the benchmark. Never compare with numbers from another machine or an earlier day.
+- On a laptop with two graphics cards, report both. The browser may use the slower one by default.
+- The benchmark sprays every stain in turn. If your change affects something it never shows, extend the scene in `bench/page.js`. Changes there apply to both sides.
+- If the change affects drawing (models, textures, shaders, lights, shadows, resolution) and there was no GPU, the main cost was not measured. Compare draw calls and triangles, say in the verdict that GPU time is missing, and ask for a run on a real GPU before merging.
+- If the change loads much more data, such as models or textures, also compare memory use in the browser's developer tools.
+
+#### Judge
+
+- **Over budget:** the 95th percentile of render loop CPU, GPU or time between frames is above 8.33 ms. Say so first, and whether "before" was over too.
+- **Slower:** one of those times grew by more than 0.4 ms, which is 5% of the budget, and grew again when you repeated the benchmark with `--runs=5`. Explain why, and count it in the risk level.
+- **Noise:** the difference is smaller than that, or does not repeat. Identical code can differ by about 10%, and GPU time on a graphics card that is barely working can differ far more.
+- For load time and build size, explain anything more than 5% worse that repeats.
 
 For a change that cannot affect the game or build, such as docs only, write "No performance impact expected" and why. If measurement was needed but not possible, write "Not measured", give the reason, and keep the pull request as a draft.
 
@@ -119,16 +135,13 @@ For a change that cannot affect the game or build, such as docs only, write "No 
 
 ## Performance
 
-| Metric | Before | After | Change |
-| --- | --- | --- | --- |
-| Average FPS | | | |
-| Frame time, 95th percentile (ms) | | | |
-| Frame time, 99th percentile (ms) | | | |
-| Peak memory (MB) | | | |
-| Load time (s) | | | |
-| Build size (MB) | | | |
+<Table printed by `npm run bench -- --before=origin/main`, one for each graphics card>
 
-**Measured on:** <Hardware, resolution, scene, duration, number of runs, before and after commits>
+| Build size (MB) | Before | After |
+| --- | --- | --- |
+| `dist/` | | |
 
-**Verdict:** <Better, worse, no meaningful change or inconclusive, and why>
+**Measured on:** <The line printed under the table, plus the display's refresh rate>
+
+**Verdict:** <Within the 8.33 ms budget, over it, or not shown because there was no GPU. Then better, worse, no meaningful change or inconclusive, and why>
 ```
