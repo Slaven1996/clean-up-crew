@@ -6,6 +6,7 @@ import { Handheld } from './handheld.js';
 import { createHud } from './hud.js';
 import { Particles } from './particles.js';
 import { Player } from './player.js';
+import { handToEye, Spray } from './spray.js';
 import { createStains } from './stains.js';
 import { cleaningSpeed, TOOLS } from './tools.js';
 import { createWorld } from './world.js';
@@ -24,14 +25,16 @@ const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 120);
 const stains = createStains(scene);
 const player = new Player(camera, canvas, boxes);
 const particles = new Particles(scene);
+const spray = new Spray(scene);
 const handheld = new Handheld();
 const hud = createHud();
 
 const raycaster = new THREE.Raycaster();
 const CENTER = new THREE.Vector2(0, 0);
-const NOZZLE = new THREE.Vector3(0.2, -0.24, -1.2);
+const NOZZLE = new THREE.Vector3(0, 0.01, -0.83); // the washer's tip, if its model doesn't mark one
+const nozzle = new THREE.Vector3();
+const sprayEnd = new THREE.Vector3();
 const PARTICLE_COLORS = {
-  washer: new THREE.Color('#e4f4fb'),
   broom: new THREE.Color('#a98352'),
   mop: new THREE.Color('#d8efe6'),
 };
@@ -67,23 +70,26 @@ function restart() {
 }
 
 function emitParticles(dt, hit) {
-  particleDebt += dt * (tool.id === 'washer' ? 170 : 45);
+  particleDebt += dt * 45;
   const color = PARTICLE_COLORS[tool.id];
   const jitter = (amount) => new THREE.Vector3().randomDirection().multiplyScalar(Math.random() * amount);
 
   for (; particleDebt >= 1; particleDebt--) {
-    if (tool.id === 'washer') {
-      const from = camera.localToWorld(NOZZLE.clone());
-      const to = hit?.point ?? raycaster.ray.at(tool.range, new THREE.Vector3());
-      const speed = 22;
-      const path = to.clone().sub(from).add(jitter(tool.radius * 0.8));
-      particles.emit(from, path.clone().setLength(speed), color, path.length() / speed, false);
-    }
-    if (hit) {
-      const bounce = hit.face.normal.clone().multiplyScalar(0.8 + Math.random()).add(jitter(1.2));
-      particles.emit(hit.point.clone().add(jitter(0.3)), bounce, color, 0.35);
-    }
+    if (!hit) continue;
+    const bounce = hit.face.normal.clone().multiplyScalar(0.8 + Math.random()).add(jitter(1.2));
+    particles.emit(hit.point.clone().add(jitter(0.3)), bounce, color, 0.35);
   }
+}
+
+function sprayWater(dt, hit) {
+  const { washer } = handheld.models;
+  const tip = washer.getObjectByName('nozzle');
+  washer.updateWorldMatrix(true, true);
+  if (tip) tip.getWorldPosition(nozzle);
+  else washer.localToWorld(nozzle.copy(NOZZLE));
+  handToEye(nozzle, handheld.camera, camera);
+  const target = hit?.point ?? raycaster.ray.at(tool.range, sprayEnd);
+  spray.aim(dt, { camera, nozzle, target, hit, radius: tool.radius });
 }
 
 function clean(dt) {
@@ -101,12 +107,13 @@ function clean(dt) {
       if (!stain.clean) target ??= stain;
     }
   }
-  if (using) emitParticles(dt, hit);
+  if (using && tool.id !== 'washer') emitParticles(dt, hit);
 
   const left = stainsLeft();
   hud.setTarget(target, tool);
   hud.setProgress(left, stains.length);
   if (left === 0) win();
+  return hit;
 }
 
 function resize() {
@@ -125,10 +132,12 @@ function frame(now) {
     seconds += dt;
     player.update(dt);
     camera.updateMatrixWorld();
-    clean(dt);
+    const hit = clean(dt);
     handheld.update(dt, { using, walking: player.walking });
+    if (using && tool.id === 'washer') sprayWater(dt, hit); // after the washer has moved
   }
   particles.update(dt);
+  spray.update(dt);
 
   renderer.clear();
   renderer.render(scene, camera);
