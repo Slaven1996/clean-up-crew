@@ -82,8 +82,8 @@ export function install() {
   };
 }
 
-// The benchmark scene: spray every stain in turn, always from the same places.
-export async function play({ warmupMs, stainMs, frameMs }) {
+// The benchmark scene: clean every stain in turn, always from the same places.
+export async function play({ warmupMs, stainMs, frameMs, tool }) {
   const { bench, game } = window;
   const { camera, player, renderer, stains } = game;
   const Vector3 = camera.position.constructor;
@@ -91,6 +91,7 @@ export async function play({ warmupMs, stainMs, frameMs }) {
   // Start playing without capturing the mouse, which needs window focus.
   player.controls.isLocked = true;
   player.controls.dispatchEvent({ type: 'lock' });
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: `Digit${tool}` }));
   window.dispatchEvent(new MouseEvent('mousedown', { button: 0 }));
   // Count the whole frame: the game draws the street and the tool separately.
   renderer.info.autoReset = false;

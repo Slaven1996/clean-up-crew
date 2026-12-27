@@ -16,13 +16,14 @@ It prints a Markdown table to paste into a pull request, and saves the numbers i
 | `--before=<commit>` | Also builds and measures that commit, taking turns with the current code. Works with commits older than the benchmark. |
 | `--runs=<number>` | Runs for each side. The table shows the median. Default: 3 |
 | `--gpu=default`, `high` or `none` | Measure on one GPU only. `high` asks Chrome for the faster GPU in a laptop with two, and `none` turns the GPU off. By default it measures `default` and `high`. |
+| `--tool=1`, `2` or `3` | The tool to clean with, by its key in the game: pressure washer, broom or mop. Default: 1 |
 | `--headless` | Don't open a window. This is the default on Linux without a display. |
 
 Set the `CHROME_PATH` environment variable if Chrome or Chromium is not in its usual place.
 
 ## What it measures
 
-The camera visits all 12 stains and sprays each one for half a second, always from the same places.
+The camera visits all 12 stains and cleans each one for half a second, always from the same places.
 
 | Number | Meaning |
 | --- | --- |

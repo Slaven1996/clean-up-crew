@@ -38,6 +38,7 @@ npm run dev
 | `src/world.js` | The street, houses, props and lighting |
 | `src/stains.js` | The list of stains and where they are |
 | `src/tools.js` | Each tool's reach, brush size and speed |
+| `src/handheld.js` | The tool in the player's hands (the broom's model is in `src/broom.js`) |
 | `src/textures.js` | All textures, drawn in code |
 | `src/player.js` | Walking, looking and collisions |
 | `src/main.js` | The game loop, winning and restarting |
