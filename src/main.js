@@ -2,6 +2,7 @@ import '@fontsource/barlow-condensed/500.css';
 import '@fontsource/barlow-condensed/700.css';
 import './style.css';
 import * as THREE from 'three';
+import { createAudio } from './audio.js';
 import { Handheld } from './handheld.js';
 import { createHud } from './hud.js';
 import { Particles } from './particles.js';
@@ -26,6 +27,7 @@ const player = new Player(camera, canvas, boxes);
 const particles = new Particles(scene);
 const handheld = new Handheld();
 const hud = createHud();
+const audio = createAudio();
 
 const raycaster = new THREE.Raycaster();
 const CENTER = new THREE.Vector2(0, 0);
@@ -129,6 +131,7 @@ function frame(now) {
     handheld.update(dt, { using, walking: player.walking });
   }
   particles.update(dt);
+  audio.setToolInUse(using ? tool.id : null);
 
   renderer.clear();
   renderer.render(scene, camera);
@@ -147,10 +150,14 @@ document.getElementById('play').addEventListener('click', () => {
   if (won) restart();
   player.controls.lock();
 });
-player.controls.addEventListener('lock', () => hud.showPlaying(true));
+player.controls.addEventListener('lock', () => {
+  hud.showPlaying(true);
+  audio.setPlaying(true);
+});
 player.controls.addEventListener('unlock', () => {
   using = false;
   player.keys.clear();
+  audio.setPlaying(false);
   hud.showOverlay(
     won
       ? { title: 'Level complete', text: `All ${stains.length} stains cleaned in ${formatTime(seconds)}.`, button: 'Play again' }
@@ -166,6 +173,7 @@ addEventListener('mouseup', (event) => {
 addEventListener('keydown', (event) => {
   const match = playing() && event.code.match(/^(?:Digit|Numpad)([1-3])$/);
   if (match) selectTool(TOOLS[match[1] - 1]);
+  if (event.code === 'KeyM' && !event.repeat) audio.toggleMute();
 });
 addEventListener('resize', resize);
 
@@ -181,4 +189,4 @@ hud.showOverlay({
 renderer.setAnimationLoop(frame);
 
 // Lets a browser test place the player. Left out of the released build.
-if (import.meta.env.DEV) window.game = { camera, player, stains, solids, renderer };
+if (import.meta.env.DEV) window.game = { camera, player, stains, solids, renderer, audio };

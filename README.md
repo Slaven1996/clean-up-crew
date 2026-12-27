@@ -14,6 +14,7 @@ Play it at <https://slaven1996.github.io/clean-up-crew/>. You need a keyboard an
 | 1 | Pressure washer: long reach, best on grime |
 | 2 | Broom: best on dirt |
 | 3 | Mop: best on spills |
+| M | Sound on or off |
 | Esc | Pause |
 
 Any tool can clean any stain, but the wrong one takes four times as long.
@@ -39,6 +40,8 @@ npm run dev
 | `src/stains.js` | The list of stains and where they are |
 | `src/tools.js` | Each tool's reach, brush size and speed |
 | `src/textures.js` | All textures, drawn in code |
+| `src/audio.js` | Background and tool sounds |
+| `src/sounds/` | The sound files, [credited here](SOUND_CREDITS.md) |
 | `src/player.js` | Walking, looking and collisions |
 | `src/main.js` | The game loop, winning and restarting |
 | `bench/` | The performance benchmark |
