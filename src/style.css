@@ -1,0 +1,97 @@
+:root {
+  --ink: #14202b;
+  --paper: #f4f1e8;
+  --hivis: #ffd21f;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 20px/1.35 'Barlow Condensed', sans-serif;
+}
+
+#scene { display: block; width: 100vw; height: 100vh; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; user-select: none; }
+
+#progress {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: 240px;
+  padding: 10px 16px 14px;
+  background: var(--ink);
+}
+#progress p { display: flex; align-items: baseline; gap: 8px; }
+#stains-left { font-size: 48px; line-height: 1; font-variant-numeric: tabular-nums; }
+#progress-track { height: 8px; margin-top: 8px; background: #3a4854; }
+#progress-fill { height: 100%; width: 0; background: var(--hivis); transition: width 0.2s; }
+
+#crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+#target {
+  position: absolute;
+  top: calc(50% + 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 12px;
+  background: var(--ink);
+  white-space: nowrap;
+}
+#target:empty { display: none; }
+
+#tools {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  display: flex;
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+#tools li { display: flex; gap: 10px; padding: 8px 18px; background: var(--ink); white-space: nowrap; }
+#tools li b { color: var(--hivis); }
+#tools li.active { background: var(--hivis); color: var(--ink); }
+#tools li.active b { color: inherit; }
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding: 24px clamp(24px, 8vw, 120px);
+  overflow: auto;
+  background: rgb(20 32 43 / 0.72);
+}
+#overlay main { max-width: 460px; }
+#overlay h1 { font-size: clamp(52px, 9vw, 88px); font-weight: 700; line-height: 0.95; }
+#overlay-text { margin: 16px 0 24px; font-size: 22px; }
+
+#controls { margin-bottom: 28px; }
+#controls div { display: flex; padding: 5px 0; border-top: 1px solid rgb(244 241 232 / 0.25); }
+#controls dt { width: 130px; font-weight: 700; }
+
+#play {
+  padding: 12px 28px;
+  border: 0;
+  background: var(--hivis);
+  color: var(--ink);
+  font: 700 24px/1.2 'Barlow Condensed', sans-serif;
+  cursor: pointer;
+}
+#play:hover { background: #ffe169; }
+#play:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

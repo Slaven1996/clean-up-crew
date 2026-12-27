@@ -1,6 +1,6 @@
 # Clean-up crew
 
-This project will be a game. No game engine has been chosen yet.
+A first-person city-cleaning game built with three.js and Vite. It runs in the browser and deploys to GitHub Pages on every push to `main`. See the README for commands and file layout.
 
 ## Skills
 

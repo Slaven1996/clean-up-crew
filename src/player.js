@@ -1,0 +1,53 @@
+import * as THREE from 'three';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+import { moveWithCollisions } from './collision.js';
+import { SPAWN } from './world.js';
+
+const EYE_HEIGHT = 1.7;
+const RADIUS = 0.35;
+const WALK_SPEED = 4.5;
+const RUN_SPEED = 7.5;
+
+export class Player {
+  constructor(camera, element, boxes) {
+    this.camera = camera;
+    this.boxes = boxes;
+    this.controls = new PointerLockControls(camera, element);
+    this.keys = new Set();
+    this.velocity = new THREE.Vector3();
+
+    addEventListener('keydown', (event) => this.keys.add(event.code));
+    addEventListener('keyup', (event) => this.keys.delete(event.code));
+    // A key released while the window is in the background never sends keyup.
+    addEventListener('blur', () => this.keys.clear());
+    this.respawn();
+  }
+
+  respawn() {
+    this.camera.position.set(SPAWN.x, EYE_HEIGHT, SPAWN.z);
+    this.camera.lookAt(...SPAWN.lookAt);
+    this.velocity.set(0, 0, 0);
+  }
+
+  get walking() {
+    return this.velocity.length() > 0.5;
+  }
+
+  update(dt) {
+    const axis = (plus, minus) =>
+      Number(plus.some((key) => this.keys.has(key))) - Number(minus.some((key) => this.keys.has(key)));
+    const ahead = axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']);
+    const side = axis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']);
+
+    const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
+    const forward = new THREE.Vector3().crossVectors(this.camera.up, right);
+    const running = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+    const wanted = forward.multiplyScalar(ahead).addScaledVector(right, side).normalize()
+      .multiplyScalar(running ? RUN_SPEED : WALK_SPEED);
+    this.velocity.lerp(wanted, 1 - Math.exp(-14 * dt));
+
+    const { x, z } = moveWithCollisions(
+      this.camera.position, this.velocity.x * dt, this.velocity.z * dt, RADIUS, this.boxes);
+    this.camera.position.set(x, EYE_HEIGHT, z);
+  }
+}

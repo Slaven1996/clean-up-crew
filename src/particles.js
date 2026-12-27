@@ -1,0 +1,59 @@
+import * as THREE from 'three';
+import { createDropletTexture } from './textures.js';
+
+const COUNT = 260;
+const GRAVITY = 6;
+
+// A fixed pool of droplets and dust. New ones replace the oldest.
+export class Particles {
+  constructor(scene) {
+    this.next = 0;
+    this.items = Array.from({ length: COUNT }, () => ({
+      position: new THREE.Vector3(),
+      velocity: new THREE.Vector3(),
+      life: 0,
+      gravity: 0,
+    }));
+    this.positions = new Float32Array(COUNT * 3).fill(-1000);
+    this.colors = new Float32Array(COUNT * 3);
+    this.geometry = new THREE.BufferGeometry();
+    this.geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
+    this.geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3));
+    const points = new THREE.Points(
+      this.geometry,
+      new THREE.PointsMaterial({
+        size: 0.13,
+        map: createDropletTexture(),
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    points.frustumCulled = false;
+    scene.add(points);
+  }
+
+  emit(position, velocity, color, life, falls = true) {
+    const i = this.next;
+    this.next = (i + 1) % COUNT;
+    const item = this.items[i];
+    item.position.copy(position);
+    item.velocity.copy(velocity);
+    item.life = life;
+    item.gravity = falls ? GRAVITY : 0;
+    color.toArray(this.colors, i * 3);
+    this.geometry.attributes.color.needsUpdate = true;
+  }
+
+  update(dt) {
+    this.items.forEach((item, i) => {
+      if (item.life <= 0) return;
+      item.life -= dt;
+      item.velocity.y -= item.gravity * dt;
+      item.position.addScaledVector(item.velocity, dt);
+      if (item.life <= 0) item.position.y = -1000;
+      item.position.toArray(this.positions, i * 3);
+    });
+    this.geometry.attributes.position.needsUpdate = true;
+  }
+}
