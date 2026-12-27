@@ -3,7 +3,9 @@
 import * as THREE from 'three';
 import { createRandom } from './random.js';
 
-const SIZE = 512;
+const SIZE = 384; // a multiple of the mask size in stains.js
+const NOISE_SIZE = 512; // must be a power of two
+const NOTHING = [0, [0, 0, 0]];
 
 const clamp = (value) => Math.min(1, Math.max(0, value));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -16,20 +18,20 @@ const mixColor = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2],
 // One tile of cloudy noise from 0 to 1, shared by all stains.
 function createNoise() {
   const random = createRandom(7);
-  const values = new Float32Array(SIZE * SIZE);
+  const values = new Float32Array(NOISE_SIZE * NOISE_SIZE);
   for (let cells = 4, weight = 1; cells <= 128; cells *= 2, weight *= 0.55) {
     const grid = Float32Array.from({ length: cells * cells }, random);
-    const step = SIZE / cells;
-    for (let y = 0; y < SIZE; y++) {
+    const step = NOISE_SIZE / cells;
+    for (let y = 0; y < NOISE_SIZE; y++) {
       const row = Math.floor(y / step);
       const top = row * cells;
       const bottom = ((row + 1) % cells) * cells;
       const ty = smoothstep(0, 1, y / step - row);
-      for (let x = 0; x < SIZE; x++) {
+      for (let x = 0; x < NOISE_SIZE; x++) {
         const left = Math.floor(x / step);
         const right = (left + 1) % cells;
         const tx = smoothstep(0, 1, x / step - left);
-        values[y * SIZE + x] += weight * mix(
+        values[y * NOISE_SIZE + x] += weight * mix(
           mix(grid[top + left], grid[top + right], tx),
           mix(grid[bottom + left], grid[bottom + right], tx),
           ty,
@@ -52,11 +54,11 @@ let noise;
 // `scale` gives finer detail.
 function createSampler(random) {
   noise ??= createNoise();
-  const shifts = Array.from({ length: 8 }, () => Math.floor(random() * SIZE));
+  const shifts = Array.from({ length: 8 }, () => Math.floor(random() * NOISE_SIZE));
   return (layer, u, v, scale = 1) => {
-    const x = (Math.floor(u * SIZE * scale) + shifts[layer]) & (SIZE - 1);
-    const y = (Math.floor(v * SIZE * scale) + shifts[layer + 4]) & (SIZE - 1);
-    return noise[y * SIZE + x];
+    const x = (Math.floor(u * NOISE_SIZE * scale) + shifts[layer]) & (NOISE_SIZE - 1);
+    const y = (Math.floor(v * NOISE_SIZE * scale) + shifts[layer + 4]) & (NOISE_SIZE - 1);
+    return noise[y * NOISE_SIZE + x];
   };
 }
 
@@ -83,6 +85,7 @@ const painters = {
           ? smoothstep(0.25, 0.7, sample(1, column, 0.7, 4)) * (1 - along) ** 0.8 * smoothstep(0, 0.2, along) * sides
           : 0;
 
+        if (patch < -0.1 && run === 0) return NOTHING;
         const body = smoothstep(-0.1, 0.9, patch);
         const thickness = Math.max(body * 0.75, run * 0.9, (body + run) * 0.6) * (0.25 + grain * 1.05);
         const algae = smoothstep(0.45, 0.85, sample(3, u, v, 2)) * 0.45;
@@ -138,13 +141,16 @@ const painters = {
         drops.push([0.5 + Math.cos(angle) * d, 0.5 + Math.sin(angle) * d, 0.004 + random() ** 2 * 0.02]);
       }
       return (u, v) => {
+        if (Math.hypot(u - 0.5, v - 0.5) > 0.49) return NOTHING;
         const x = u + (sample(0, u, v) - 0.5) * 0.1;
         const y = v + (sample(1, u, v) - 0.5) * 0.1;
         let field = 0; // 1 on the shoreline; nearby drops run together
         for (const [cx, cy, r] of drops) {
           const small = r < 0.05; // surface tension keeps small drops round
           field += (r * r) / (((small ? u : x) - cx) ** 2 + ((small ? v : y) - cy) ** 2 + 1e-6);
+          if (field > 2.4) break; // deep inside, where nothing changes any more
         }
+        if (field < 0.93) return NOTHING;
         const inside = smoothstep(0.93, 1.12, field);
         const rim = inside * (1 - smoothstep(1.1, 1.7, field));
         const swirl = sample(2, u, v);
@@ -209,7 +215,7 @@ export function createStainTexture(kind, seed) {
       // Nothing may touch the border, or the stain would end in a straight line.
       const border = Math.min(x, y, SIZE - 1 - x, SIZE - 1 - y) / SIZE;
       thickness[i] = clamp(depth) * smoothstep(0, 0.04, border);
-      colors.set(color, i * 3);
+      for (let c = 0; c < 3; c++) colors[i * 3 + c] = color[c];
     }
   }
 
@@ -217,8 +223,9 @@ export function createStainTexture(kind, seed) {
   for (let y = 1; y < SIZE - 1; y++) {
     for (let x = 1; x < SIZE - 1; x++) {
       const i = y * SIZE + x;
-      const slope = (thickness[i - 1] - thickness[i + 1]) * -light[0]
-        + (thickness[i - SIZE] - thickness[i + SIZE]) * -light[1];
+      if (thickness[i] === 0) continue;
+      const slope = (SIZE / 512) * ((thickness[i - 1] - thickness[i + 1]) * -light[0]
+        + (thickness[i - SIZE] - thickness[i + SIZE]) * -light[1]);
       const shade = Math.min(1.5, Math.max(0.55, 1 - slope * relief));
       const glint = gloss * smoothstep(0.07, 0.2, -slope);
       for (let c = 0; c < 3; c++) colors[i * 3 + c] = colors[i * 3 + c] * shade + glint;
