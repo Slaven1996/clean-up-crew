@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 import { createRandom } from './random.js';
 
-function toTexture(canvas) {
+export function toTexture(canvas) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
 }
 
-function createCanvas(width, height = width) {
+export function createCanvas(width, height = width) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -17,8 +17,7 @@ function createCanvas(width, height = width) {
 }
 
 // A repeating surface: a base color, whatever `draw` adds, then fine grain on top.
-function surface(seed, base, grain, draw = () => {}) {
-  const size = 512;
+export function surface(seed, base, grain, draw = () => {}, size = 512) {
   const random = createRandom(seed);
   const [canvas, ctx] = createCanvas(size);
   ctx.fillStyle = base;
@@ -59,19 +58,6 @@ function surface(seed, base, grain, draw = () => {}) {
 
 export function createSurfaceTextures() {
   return {
-    brick: surface(1, '#b9aa98', 26, (ctx, size, random) => {
-      const w = size / 8;
-      const h = size / 16;
-      for (let row = 0; row < 16; row++) {
-        for (let col = 0; col < 8; col++) {
-          const x = col * w + (row % 2 ? w / 2 : 0);
-          ctx.fillStyle = `hsl(${12 + random() * 8} ${36 + random() * 12}% ${42 + random() * 12}%)`;
-          ctx.fillRect(x + 2, row * h + 2, w - 4, h - 4);
-          if (x + w > size) ctx.fillRect(x - size + 2, row * h + 2, w - 4, h - 4);
-        }
-      }
-    }),
-    plaster: surface(2, '#ddd3bd', 16),
     concrete: surface(3, '#a3a6a6', 24, (ctx, size) => {
       ctx.strokeStyle = 'rgba(40,45,48,0.5)';
       ctx.lineWidth = 4;
@@ -90,36 +76,7 @@ export function createSurfaceTextures() {
       }
     }),
     asphalt: surface(5, '#5a5d61', 46),
-    roof: surface(6, '#59616b', 18, (ctx, size) => {
-      ctx.fillStyle = 'rgba(15,20,26,0.45)';
-      for (let y = 0; y < size; y += size / 8) ctx.fillRect(0, y, size, 7);
-    }),
   };
-}
-
-export function createWindowTexture() {
-  const [canvas, ctx] = createCanvas(128, 160);
-  ctx.fillStyle = '#eeeae0';
-  ctx.fillRect(0, 0, 128, 160);
-  const glass = ctx.createLinearGradient(0, 0, 128, 160);
-  glass.addColorStop(0, '#9fc0d0');
-  glass.addColorStop(1, '#4a6a7c');
-  ctx.fillStyle = glass;
-  for (const x of [10, 68]) for (const y of [10, 84]) ctx.fillRect(x, y, 50, 66);
-  return toTexture(canvas);
-}
-
-export function createDoorTexture() {
-  const [canvas, ctx] = createCanvas(128, 256);
-  ctx.fillStyle = '#eeeae0';
-  ctx.fillRect(0, 0, 128, 256);
-  ctx.fillStyle = '#2f5561';
-  ctx.fillRect(10, 10, 108, 246);
-  ctx.fillStyle = '#24434d';
-  for (const y of [28, 138]) for (const x of [24, 70]) ctx.fillRect(x, y, 34, 92);
-  ctx.fillStyle = '#e0bd4a';
-  ctx.fillRect(104, 124, 8, 14);
-  return toTexture(canvas);
 }
 
 function blob(ctx, random, x, y, radius, color) {

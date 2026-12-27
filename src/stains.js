@@ -13,7 +13,7 @@ const WEST = [-1, 0, 0];
 
 // `at` is a point on a surface and `facing` is the direction that surface faces.
 // To add a stain, add a line.
-const STAINS = [
+export const STAINS = [
   { kind: 'grime', at: [-8.3, 1.7, -8], facing: SOUTH, size: 2.4 },
   { kind: 'grime', at: [-5.5, 1.8, -11], facing: EAST, size: 2.8 },
   { kind: 'grime', at: [6.4, 1.6, -8], facing: SOUTH, size: 2.4 },
