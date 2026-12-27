@@ -6,6 +6,7 @@ import { Handheld } from './handheld.js';
 import { createHud } from './hud.js';
 import { Particles } from './particles.js';
 import { Player } from './player.js';
+import { createSky } from './sky.js';
 import { createStains } from './stains.js';
 import { cleaningSpeed, TOOLS } from './tools.js';
 import { createWorld } from './world.js';
@@ -21,6 +22,7 @@ renderer.shadowMap.needsUpdate = true;
 
 const { scene, boxes, solids } = createWorld();
 const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 120);
+const sky = createSky(scene, renderer);
 const stains = createStains(scene);
 const player = new Player(camera, canvas, boxes);
 const particles = new Particles(scene);
@@ -129,6 +131,7 @@ function frame(now) {
     handheld.update(dt, { using, walking: player.walking });
   }
   particles.update(dt);
+  sky.update(dt, camera);
 
   renderer.clear();
   renderer.render(scene, camera);
