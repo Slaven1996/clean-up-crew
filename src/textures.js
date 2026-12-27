@@ -243,7 +243,7 @@ export function createScuffTexture() {
     const x = r + random() * (size - r * 2); // clear of the edges, so that tiles line up
     const y = r + random() * (size - r * 2);
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(40,42,38,${0.1 + random() * 0.25})`);
+    g.addColorStop(0, `rgba(40,42,38,${0.05 + random() * 0.17})`);
     g.addColorStop(1, 'rgba(40,42,38,0)');
     ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
