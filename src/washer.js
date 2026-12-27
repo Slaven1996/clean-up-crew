@@ -36,7 +36,7 @@ const HALFWAY = SUN.clone().add(new THREE.Vector3(0, 0, 1)).normalize();
 
 // `shade` gets the direction a point on the ball faces and returns its color, 0 to 255.
 function createMatcap(shade) {
-  const size = 128;
+  const size = 64;
   const [canvas, ctx] = createCanvas(size, size);
   const image = ctx.createImageData(size, size);
   const normal = new THREE.Vector3();
