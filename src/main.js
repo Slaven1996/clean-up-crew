@@ -84,9 +84,12 @@ function emitParticles(dt, hit) {
 function sprayWater(dt, hit) {
   const { washer } = handheld.models;
   const tip = washer.getObjectByName('nozzle');
-  washer.updateWorldMatrix(true, true);
-  if (tip) tip.getWorldPosition(nozzle);
-  else washer.localToWorld(nozzle.copy(NOZZLE));
+  if (tip) {
+    tip.getWorldPosition(nozzle);
+  } else {
+    washer.updateWorldMatrix(true, false);
+    washer.localToWorld(nozzle.copy(NOZZLE));
+  }
   handToEye(nozzle, handheld.camera, camera);
   const target = hit?.point ?? raycaster.ray.at(tool.range, sprayEnd);
   spray.aim(dt, { camera, nozzle, target, hit, radius: tool.radius });

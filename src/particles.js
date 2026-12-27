@@ -19,7 +19,7 @@ export class Particles {
     this.geometry = new THREE.BufferGeometry();
     this.geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
     this.geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3));
-    const points = new THREE.Points(
+    this.points = new THREE.Points(
       this.geometry,
       new THREE.PointsMaterial({
         size: 0.13,
@@ -29,8 +29,8 @@ export class Particles {
         depthWrite: false,
       }),
     );
-    points.frustumCulled = false;
-    scene.add(points);
+    this.points.frustumCulled = false;
+    scene.add(this.points);
   }
 
   emit(position, velocity, color, life, falls = true) {
@@ -46,6 +46,8 @@ export class Particles {
   }
 
   update(dt) {
+    this.points.visible = this.items.some((item) => item.life > 0);
+    if (!this.points.visible) return;
     this.items.forEach((item, i) => {
       if (item.life <= 0) return;
       item.life -= dt;

@@ -206,15 +206,17 @@ export class Spray {
     geometry.index = quad.index;
     geometry.setAttribute('position', quad.attributes.position);
     geometry.instanceCount = SPLASHES;
-    const attribute = (name, size) => {
-      const data = new THREE.InstancedBufferAttribute(new Float32Array(SPLASHES * size), size);
-      data.setUsage(THREE.DynamicDrawUsage);
+    // One buffer for all three, so that there is only one upload per frame.
+    this.buffer = new THREE.InstancedInterleavedBuffer(new Float32Array(SPLASHES * 11), 11);
+    this.buffer.setUsage(THREE.DynamicDrawUsage);
+    const attribute = (name, size, offset) => {
+      const data = new THREE.InterleavedBufferAttribute(this.buffer, size, offset);
       geometry.setAttribute(name, data);
       return data;
     };
-    this.birth = attribute('birth', 4);
-    this.launch = attribute('launch', 4);
-    this.look = attribute('look', 3);
+    this.birth = attribute('birth', 4, 0);
+    this.launch = attribute('launch', 4, 4);
+    this.look = attribute('look', 3, 8);
     this.splash = new THREE.Mesh(
       geometry,
       waterMaterial({ time: { value: 0 } }, SPLASH_VERTEX, SPLASH_FRAGMENT),
@@ -256,7 +258,7 @@ export class Spray {
     this.puffDebt += dt * PUFFS_PER_SECOND;
     for (; this.dropDebt >= 1; this.dropDebt--) this.emit(dt, radius, false);
     for (; this.puffDebt >= 1; this.puffDebt--) this.emit(dt, radius, true);
-    for (const data of [this.birth, this.launch, this.look]) data.needsUpdate = true;
+    this.buffer.needsUpdate = true;
     this.lastSplash = this.time;
   }
 
