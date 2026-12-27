@@ -71,45 +71,36 @@ Before and after numbers are required for any change that can affect the running
 
 #### Measure
 
-Run `npm run bench` on release builds of both sides. If a build is too old to have the command, serve that build and point the current benchmark at it.
+Commit your work, then run:
 
-First read the graphics card name that the browser reports (`UNMASKED_RENDERER_WEBGL`), and put it in the pull request. It decides what the numbers can show:
+```sh
+npm install
+npm run bench -- --before=origin/main
+```
+
+This builds both sides, takes turns measuring them in Chrome, and prints a table with the graphics card name. Nothing needs to be set up on the "before" side. Read `bench/README.md` for the options and for what each number means.
+
+What the numbers can show depends on the machine. The benchmark detects a missing GPU itself:
 
 | | Real GPU, such as a laptop | No GPU, such as a cloud sandbox |
 | --- | --- | --- |
-| Renderer name | Names a graphics card | Says SwiftShader, llvmpipe or similar |
-| Render loop time (CPU) | Yes | Yes, compared only with "before" on the same sandbox |
-| GPU time | Yes | Write "Not available" |
-| Time between frames, and FPS | Yes, on a display faster than 120 Hz | Write "Not available" |
+| Render loop CPU: time in the game's own code | Yes | Yes |
+| GPU: time the graphics card spends drawing | Yes | Not available |
+| Time between frames, and FPS | Yes, on a display faster than 120 Hz | Not available |
 | Can it show that 120 FPS is met? | Yes | No. It can only show whether the game's own code got slower. |
 
-- **Render loop time** is the time spent inside the game's `requestAnimationFrame` callback.
-- **GPU time** is the time the graphics card spends on the frame (`EXT_disjoint_timer_query_webgl2`). The callback does not include it.
-- **Time between frames** catches delays that neither timer sees. Both can fit the budget while frames still arrive late.
-
-Rules for a fair comparison:
-
-- Use the same machine, graphics card, browser, window size, scene and duration for both sides. A laptop can have two graphics cards, and the browser may pick the slower one.
-- With a real GPU, leave vsync and the frame cap **on**. With them off, the callback waits for the GPU and looks far slower than it is.
-- Without a GPU, do not wait for the screen between frames. Run the loop for a fixed number of frames, with drawing skipped.
-- Measure the busiest scene the change affects, not an empty one. Run each side at least three times and report the median.
-- If the change affects drawing (models, textures, shaders, lights, shadows, resolution) and there was no GPU, the main cost was not measured. Say so in the verdict and ask for a run on a real GPU before merging.
+- Take both sides from the same run of the benchmark. Never compare with numbers from another machine or an earlier day.
+- On a laptop with two graphics cards, report both. The browser may use the slower one by default.
+- The benchmark sprays every stain in turn. If your change affects something it never shows, extend the scene in `bench/page.js`. Changes there apply to both sides.
+- If the change affects drawing (models, textures, shaders, lights, shadows, resolution) and there was no GPU, the main cost was not measured. Compare draw calls and triangles, say in the verdict that GPU time is missing, and ask for a run on a real GPU before merging.
+- If the change loads much more data, such as models or textures, also compare memory use in the browser's developer tools.
 
 #### Judge
 
-- **Over budget:** the 95th percentile of render loop time, GPU time or time between frames is above 8.33 ms. Say so first, and whether "before" was over too.
-- **Slower:** any of those times grew by more than 0.4 ms, which is 5% of the budget. Explain why, and count it in the risk level.
-- **Inconclusive:** the runs vary by more than the difference between the two sides.
-- For memory, load time and build size, explain anything more than 5% worse.
-
-For scale, this is `main` at `dd4c660` on Slaven's laptop (Windows, 144 Hz display, 1920x1010, vsync on). Do not use it as "before" for a run on another machine.
-
-| Median / 95th percentile (ms) | Intel Iris Xe (Chrome's default) | NVIDIA RTX 3050 Ti |
-| --- | --- | --- |
-| Render loop time | 0.53 / 0.72 | 0.42 / 0.60 |
-| GPU time | 4.86 / 6.83 | 0.63 / 3.66 |
-| Time between frames | 7.89 / 10.25 | 6.95 / 7.14 |
-| Frames over budget | 39% | 0% |
+- **Over budget:** the 95th percentile of render loop CPU, GPU or time between frames is above 8.33 ms. Say so first, and whether "before" was over too.
+- **Slower:** one of those times grew by more than 0.4 ms, which is 5% of the budget, and grew again when you repeated the benchmark with `--runs=5`. Explain why, and count it in the risk level.
+- **Noise:** the difference is smaller than that, or does not repeat. Identical code can differ by about 10%, and GPU time on a graphics card that is barely working can differ far more.
+- For load time and build size, explain anything more than 5% worse that repeats.
 
 For a change that cannot affect the game or build, such as docs only, write "No performance impact expected" and why. If measurement was needed but not possible, write "Not measured", give the reason, and keep the pull request as a draft.
 
@@ -144,18 +135,13 @@ For a change that cannot affect the game or build, such as docs only, write "No 
 
 ## Performance
 
-| Metric | Before | After | Change |
-| --- | --- | --- | --- |
-| Render loop time, median / 95th / 99th percentile (ms) | | | |
-| GPU time, median / 95th / 99th percentile (ms) | | | |
-| Time between frames, median / 95th / 99th percentile (ms) | | | |
-| Frames over 8.33 ms (%) | | | |
-| Average FPS, for reference | | | |
-| Peak memory (MB) | | | |
-| Load time (s), from launch to playable | | | |
-| Build size (MB) | | | |
+<Table printed by `npm run bench -- --before=origin/main`, one for each graphics card>
 
-**Measured on:** <Machine, graphics card name from the browser, display refresh rate, resolution, scene, duration, number of runs, before and after commits>
+| Build size (MB) | Before | After |
+| --- | --- | --- |
+| `dist/` | | |
+
+**Measured on:** <The line printed under the table, plus the display's refresh rate>
 
 **Verdict:** <Within the 8.33 ms budget, over it, or not shown because there was no GPU. Then better, worse, no meaningful change or inconclusive, and why>
 ```
