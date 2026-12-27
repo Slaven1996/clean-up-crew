@@ -36,9 +36,10 @@ npm run dev
 | File | What it holds |
 | --- | --- |
 | `src/world.js` | The street, houses, props and lighting |
+| `src/skyline.js` | The city in the distance, beyond the wall |
 | `src/stains.js` | The list of stains and where they are |
 | `src/tools.js` | Each tool's reach, brush size and speed |
-| `src/textures.js` | All textures, drawn in code |
+| `src/textures.js` | All textures, drawn in code (the skyline's are in `src/skylineTexture.js`) |
 | `src/player.js` | Walking, looking and collisions |
 | `src/main.js` | The game loop, winning and restarting |
 | `bench/` | The performance benchmark |
