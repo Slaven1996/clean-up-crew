@@ -72,24 +72,6 @@ export function createSurfaceTextures() {
       }
     }),
     plaster: surface(2, '#ddd3bd', 16),
-    concrete: surface(3, '#a3a6a6', 24, (ctx, size) => {
-      ctx.strokeStyle = 'rgba(40,45,48,0.5)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(0, 0, size, size);
-    }),
-    paving: surface(4, '#aeada7', 26, (ctx, size, random) => {
-      const s = size / 4;
-      for (let x = 0; x < 4; x++) {
-        for (let y = 0; y < 4; y++) {
-          ctx.fillStyle = `rgba(${random() < 0.5 ? '0,0,0' : '255,255,255'},${random() * 0.09})`;
-          ctx.fillRect(x * s, y * s, s, s);
-          ctx.strokeStyle = 'rgba(60,60,58,0.6)';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(x * s, y * s, s, s);
-        }
-      }
-    }),
-    asphalt: surface(5, '#5a5d61', 46),
     roof: surface(6, '#59616b', 18, (ctx, size) => {
       ctx.fillStyle = 'rgba(15,20,26,0.45)';
       for (let y = 0; y < size; y += size / 8) ctx.fillRect(0, y, size, 7);

@@ -35,10 +35,12 @@ npm run dev
 
 | File | What it holds |
 | --- | --- |
-| `src/world.js` | The street, houses, props and lighting |
+| `src/world.js` | The houses, dumpster and lighting |
+| `src/street.js` | The road, sidewalks, boundary wall, lamp posts and crates |
+| `src/streetTextures.js` | The street's textures, drawn in code |
 | `src/stains.js` | The list of stains and where they are |
 | `src/tools.js` | Each tool's reach, brush size and speed |
-| `src/textures.js` | All textures, drawn in code |
+| `src/textures.js` | All other textures, drawn in code |
 | `src/player.js` | Walking, looking and collisions |
 | `src/main.js` | The game loop, winning and restarting |
 | `bench/` | The performance benchmark |
