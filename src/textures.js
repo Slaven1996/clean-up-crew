@@ -233,23 +233,34 @@ export function createYarnTexture() {
 // Wear on paint and plastic: grime and scratches. Multiplied with the paint color, so
 // the base is darker than white to let scratches stand out.
 export function createScuffTexture() {
-  return surface(33, '#c4c4c0', 14, (ctx, size, random) => {
-    ctx.filter = 'blur(12px)';
-    for (let i = 0; i < 26; i++) {
-      blob(ctx, random, random() * size, random() * size, 10 + random() * 34, `rgba(40,42,38,${0.1 + random() * 0.2})`);
-    }
-    ctx.filter = 'none';
-    for (let i = 0; i < 90; i++) {
-      ctx.strokeStyle = random() < 0.7 ? `rgba(255,255,255,${0.3 + random() * 0.6})` : `rgba(30,32,30,${random() * 0.6})`;
-      ctx.lineWidth = 1 + random() * 3;
-      const x = random() * size;
-      const y = random() * size;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + (random() - 0.5) * 60, y + (random() - 0.5) * 60);
-      ctx.stroke();
-    }
-  });
+  const size = 256;
+  const random = createRandom(33);
+  const [canvas, ctx] = createCanvas(size);
+  ctx.fillStyle = '#c4c4c0';
+  ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 26; i++) {
+    const r = 10 + random() * 22;
+    const x = r + random() * (size - r * 2); // clear of the edges, so that tiles line up
+    const y = r + random() * (size - r * 2);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(40,42,38,${0.1 + random() * 0.25})`);
+    g.addColorStop(1, 'rgba(40,42,38,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  for (let i = 0; i < 90; i++) {
+    ctx.strokeStyle = random() < 0.7 ? `rgba(255,255,255,${0.3 + random() * 0.6})` : `rgba(30,32,30,${random() * 0.6})`;
+    ctx.lineWidth = 0.5 + random() * 1.5;
+    const x = random() * size;
+    const y = random() * size;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + (random() - 0.5) * 30, y + (random() - 0.5) * 30);
+    ctx.stroke();
+  }
+  const texture = toTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  return texture;
 }
 
 export function createDropletTexture() {
