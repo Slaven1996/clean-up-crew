@@ -4,7 +4,9 @@ import { moveWithCollisions } from './collision.js';
 import { SPAWN } from './world.js';
 
 const EYE_HEIGHT = 1.7;
+const CROUCH_EYE_HEIGHT = 0.95;
 const RADIUS = 0.35;
+const CROUCH_SPEED = 2.2;
 const WALK_SPEED = 4.5;
 const RUN_SPEED = 7.5;
 
@@ -24,7 +26,8 @@ export class Player {
   }
 
   respawn() {
-    this.camera.position.set(SPAWN.x, EYE_HEIGHT, SPAWN.z);
+    this.eyeHeight = EYE_HEIGHT;
+    this.camera.position.set(SPAWN.x, this.eyeHeight, SPAWN.z);
     this.camera.lookAt(...SPAWN.lookAt);
     this.velocity.set(0, 0, 0);
   }
@@ -42,12 +45,18 @@ export class Player {
     const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
     const forward = new THREE.Vector3().crossVectors(this.camera.up, right);
     const running = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+    // Not Ctrl: with W held to walk forward, Ctrl+W would close the browser tab.
+    const crouching = this.keys.has('KeyC');
+    const speed = crouching ? CROUCH_SPEED : running ? RUN_SPEED : WALK_SPEED;
     const wanted = forward.multiplyScalar(ahead).addScaledVector(right, side).normalize()
-      .multiplyScalar(running ? RUN_SPEED : WALK_SPEED);
+      .multiplyScalar(speed);
     this.velocity.lerp(wanted, 1 - Math.exp(-14 * dt));
+
+    this.eyeHeight = THREE.MathUtils.damp(
+      this.eyeHeight, crouching ? CROUCH_EYE_HEIGHT : EYE_HEIGHT, 12, dt);
 
     const { x, z } = moveWithCollisions(
       this.camera.position, this.velocity.x * dt, this.velocity.z * dt, RADIUS, this.boxes);
-    this.camera.position.set(x, EYE_HEIGHT, z);
+    this.camera.position.set(x, this.eyeHeight, z);
   }
 }
