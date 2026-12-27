@@ -38,7 +38,8 @@ npm run dev
 | `src/world.js` | The street, houses, props and lighting |
 | `src/stains.js` | The list of stains and where they are |
 | `src/tools.js` | Each tool's reach, brush size and speed |
-| `src/textures.js` | All textures, drawn in code |
+| `src/textures.js` | All textures except stains, drawn in code |
+| `src/stainTextures.js` | What grime, dirt and spills look like |
 | `src/player.js` | Walking, looking and collisions |
 | `src/main.js` | The game loop, winning and restarting |
 | `bench/` | The performance benchmark |

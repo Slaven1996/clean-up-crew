@@ -129,6 +129,7 @@ function frame(now) {
     handheld.update(dt, { using, walking: player.walking });
   }
   particles.update(dt);
+  for (const stain of stains) stain.update(dt);
 
   renderer.clear();
   renderer.render(scene, camera);
