@@ -182,7 +182,7 @@ function createBirdGeometry() {
 function createFlock() {
   const time = { value: 0 };
   const material = new THREE.MeshBasicMaterial({
-    vertexColors: true, side: THREE.DoubleSide, transparent: true,
+    vertexColors: true, side: THREE.DoubleSide, transparent: true, forceSinglePass: true,
   });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.time = time;
