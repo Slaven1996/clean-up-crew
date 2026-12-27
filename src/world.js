@@ -119,7 +119,6 @@ export function createWorld() {
   }
 
   // Street furniture
-  addBox({ x: -1.2, z: -14, w: 2.4, h: 1.4, d: 1.3, material: plain('#3f6a55') });
   addBox({ x: 0.8, z: 15, w: 1.1, h: 1.1, d: 1.1, material: plain('#9a7b52') });
   addBox({ x: 2, z: 15.2, w: 0.8, h: 0.8, d: 0.8, material: plain('#a88a60') });
   const metal = plain('#454d54');
