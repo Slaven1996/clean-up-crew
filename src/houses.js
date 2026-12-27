@@ -1,9 +1,8 @@
 // The four houses. Everything that shares a material is merged into one mesh, so all
 // the houses together take five draw calls. Units are metres.
 import * as THREE from 'three';
+import { Color, Vector3 } from 'three';
 import { createHouseTextures, OPENING_CELLS } from './houseTextures.js';
-
-const { Color, Vector3 } = THREE;
 
 const RECESS = 0.14; // how deep doors and windows sit in the wall
 const PLINTH = 0.3;
