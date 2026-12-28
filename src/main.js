@@ -20,7 +20,7 @@ renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
 
 const { scene, boxes, solids } = createWorld();
-const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 120);
+const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 400);
 const stains = createStains(scene);
 const player = new Player(camera, canvas, boxes);
 const particles = new Particles(scene);

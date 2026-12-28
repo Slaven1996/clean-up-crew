@@ -56,29 +56,6 @@ export function surface(seed, base, grain, draw = () => {}, size = 512) {
   return texture;
 }
 
-export function createSurfaceTextures() {
-  return {
-    concrete: surface(3, '#a3a6a6', 24, (ctx, size) => {
-      ctx.strokeStyle = 'rgba(40,45,48,0.5)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(0, 0, size, size);
-    }),
-    paving: surface(4, '#aeada7', 26, (ctx, size, random) => {
-      const s = size / 4;
-      for (let x = 0; x < 4; x++) {
-        for (let y = 0; y < 4; y++) {
-          ctx.fillStyle = `rgba(${random() < 0.5 ? '0,0,0' : '255,255,255'},${random() * 0.09})`;
-          ctx.fillRect(x * s, y * s, s, s);
-          ctx.strokeStyle = 'rgba(60,60,58,0.6)';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(x * s, y * s, s, s);
-        }
-      }
-    }),
-    asphalt: surface(5, '#5a5d61', 46),
-  };
-}
-
 function blob(ctx, random, x, y, radius, color) {
   const points = 14;
   ctx.fillStyle = color;
@@ -156,6 +133,68 @@ export function createStainTexture(kind, seed) {
   const [canvas, ctx] = createCanvas(256);
   stainPainters[kind](ctx, 256, createRandom(seed));
   return toTexture(canvas);
+}
+
+// Cotton yarn: plies twisted around each other. Runs along the strand from left to right.
+export function createYarnTexture() {
+  const size = 64;
+  const random = createRandom(32);
+  const [canvas, ctx] = createCanvas(size);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+  const slanted = (x, width, color) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    for (const dx of [-size, 0, size]) { // wrapped, so that tiles line up
+      ctx.beginPath();
+      ctx.moveTo(x + dx - 4, -4);
+      ctx.lineTo(x + dx + size + 4, size + 4);
+      ctx.stroke();
+    }
+  };
+  for (const x of [0, size / 2]) {
+    slanted(x, 13, 'rgba(120,108,88,0.45)');
+    slanted(x, 5, 'rgba(70,60,46,0.6)');
+  }
+  for (let i = 0; i < 40; i++) {
+    slanted(random() * size, 0.8, random() < 0.5 ? 'rgba(90,80,62,0.3)' : 'rgba(255,255,255,0.5)');
+  }
+  const texture = toTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  return texture;
+}
+
+// Wear on paint and plastic: grime and scratches. Multiplied with the paint color, so
+// the base is darker than white to let scratches stand out.
+export function createScuffTexture() {
+  const size = 256;
+  const random = createRandom(33);
+  const [canvas, ctx] = createCanvas(size);
+  ctx.fillStyle = '#c4c4c0';
+  ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 26; i++) {
+    const r = 10 + random() * 22;
+    const x = r + random() * (size - r * 2); // clear of the edges, so that tiles line up
+    const y = r + random() * (size - r * 2);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(40,42,38,${0.05 + random() * 0.17})`);
+    g.addColorStop(1, 'rgba(40,42,38,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  for (let i = 0; i < 90; i++) {
+    ctx.strokeStyle = random() < 0.7 ? `rgba(255,255,255,${0.3 + random() * 0.6})` : `rgba(30,32,30,${random() * 0.6})`;
+    ctx.lineWidth = 0.5 + random() * 1.5;
+    const x = random() * size;
+    const y = random() * size;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + (random() - 0.5) * 30, y + (random() - 0.5) * 30);
+    ctx.stroke();
+  }
+  const texture = toTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  return texture;
 }
 
 export function createDropletTexture() {
