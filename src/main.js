@@ -2,9 +2,9 @@ import '@fontsource/barlow-condensed/500.css';
 import '@fontsource/barlow-condensed/700.css';
 import './style.css';
 import * as THREE from 'three';
+import { EFFECTS } from './effects/index.js';
 import { Handheld } from './handheld.js';
 import { createHud } from './hud.js';
-import { Particles } from './particles.js';
 import { Player } from './player.js';
 import { createStains } from './stains.js';
 import { cleaningSpeed, TOOLS } from './tools.js';
@@ -21,29 +21,22 @@ renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
 
 const { scene, boxes, solids } = createWorld();
-const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 120);
+const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 400);
 const stains = createStains(scene);
 const trash = new Trash({ scene, boxes, solids });
 const player = new Player(camera, canvas, boxes);
-const particles = new Particles(scene);
 const handheld = new Handheld();
 const heldBag = new HeldBag(handheld.hands, trash.materials);
+const effects = EFFECTS.map((create) => create({ scene, renderer, camera, handheld }));
 const hud = createHud();
 
 const raycaster = new THREE.Raycaster();
 const CENTER = new THREE.Vector2(0, 0);
-const NOZZLE = new THREE.Vector3(0.2, -0.24, -1.2);
-const PARTICLE_COLORS = {
-  washer: new THREE.Color('#e4f4fb'),
-  broom: new THREE.Color('#a98352'),
-  mop: new THREE.Color('#d8efe6'),
-};
 
 let tool = TOOLS[0];
 let using = false;
 let won = false;
 let seconds = 0;
-let particleDebt = 0;
 
 const playing = () => player.controls.isLocked;
 const stainsLeft = () => stains.filter((stain) => !stain.clean).length;
@@ -75,26 +68,6 @@ function restart() {
   showProgress();
 }
 
-function emitParticles(dt, hit) {
-  particleDebt += dt * (tool.id === 'washer' ? 170 : 45);
-  const color = PARTICLE_COLORS[tool.id];
-  const jitter = (amount) => new THREE.Vector3().randomDirection().multiplyScalar(Math.random() * amount);
-
-  for (; particleDebt >= 1; particleDebt--) {
-    if (tool.id === 'washer') {
-      const from = camera.localToWorld(NOZZLE.clone());
-      const to = hit?.point ?? raycaster.ray.at(tool.range, new THREE.Vector3());
-      const speed = 22;
-      const path = to.clone().sub(from).add(jitter(tool.radius * 0.8));
-      particles.emit(from, path.clone().setLength(speed), color, path.length() / speed, false);
-    }
-    if (hit) {
-      const bounce = hit.face.normal.clone().multiplyScalar(0.8 + Math.random()).add(jitter(1.2));
-      particles.emit(hit.point.clone().add(jitter(0.3)), bounce, color, 0.35);
-    }
-  }
-}
-
 function clean(dt) {
   raycaster.setFromCamera(CENTER, camera);
   raycaster.far = tool.range;
@@ -110,13 +83,13 @@ function clean(dt) {
       if (!stain.clean) target ??= stain;
     }
   }
-  if (using) emitParticles(dt, hit);
 
   trash.aim(raycaster.ray, hit);
   hud.setTarget(target, tool);
   hud.setPrompt(trash.prompt);
   showProgress();
   if (stainsLeft() === 0 && trash.carry.left === 0) win();
+  return hit;
 }
 
 function resize() {
@@ -131,16 +104,19 @@ const timer = new THREE.Timer();
 function frame(now) {
   timer.update(now);
   const dt = Math.min(timer.getDelta(), 0.05); // no huge steps after a stall
+  const state = { playing: playing(), tool: null, hit: undefined };
   if (playing() && !won) {
+    if (using) state.tool = tool;
     seconds += dt;
     player.update(dt);
     camera.updateMatrixWorld();
     trash.update(dt);
-    clean(dt);
+    state.hit = clean(dt);
     handheld.update(dt, { using, walking: player.walking });
     heldBag.update(dt, trash.carry.held.length);
   }
-  particles.update(dt);
+  for (const stain of stains) stain.update(dt);
+  for (const effect of effects) effect.update(dt, state);
 
   renderer.clear();
   renderer.render(scene, camera);

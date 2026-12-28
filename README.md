@@ -27,7 +27,7 @@ npm run dev
 
 ## Where things are
 
-The game is in `src/`, starting at `src/main.js`, with one file for each part of the game, named after what it holds. Things the player can do, such as jumping, are in `src/abilities/`. The performance benchmark is in `bench/`.
+The game is in `src/`, starting at `src/main.js`, with one file for each part of the game, named after what it holds. Things the player can do, such as jumping, are in `src/abilities/`. What the player sees and hears that doesn't change the game, such as birds, is in `src/effects/`. The performance benchmark is in `bench/`.
 
 ## Deployment
 

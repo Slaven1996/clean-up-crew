@@ -22,7 +22,7 @@ Set the `CHROME_PATH` environment variable if Chrome or Chromium is not in its u
 
 ## What it measures
 
-The camera visits all 12 stains and sprays each one for half a second, always from the same places.
+The camera visits all 12 stains and cleans each one for half a second with the tool made for it, always from the same places. The first baseline below used only the pressure washer.
 
 | Number | Meaning |
 | --- | --- |
