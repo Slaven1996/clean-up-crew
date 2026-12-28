@@ -2,7 +2,7 @@
 // draw calls: the clouds are drawn into a texture once, and the wings flap on the GPU.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createRandom } from './random.js';
+import { createRandom } from '../random.js';
 
 const CLOUD_TEXTURE_SIZE = 2048;
 const CLOUD_DRIFT = 0.0025; // radians per second
@@ -284,7 +284,7 @@ export class FlyBy {
 
 const TOWN_CENTER = new THREE.Vector3();
 
-export function createSky(scene, renderer) {
+export function createSky({ scene, renderer, camera }) {
   const dome = createDome(drawClouds(renderer, scene.fog.color));
   const { flock, time } = createFlock();
   const plane = new THREE.Mesh(
@@ -300,7 +300,7 @@ export function createSky(scene, renderer) {
   const airplane = new FlyBy(plane, { speed: 95, length: 3000, height: 320, aside: 430, wait: [25, 55], start: 0.4 });
 
   return {
-    update(dt, camera) {
+    update(dt) {
       time.value += dt;
       dome.rotation.y += CLOUD_DRIFT * dt;
       dome.position.copy(camera.position);

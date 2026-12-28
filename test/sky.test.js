@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Vector3 } from 'three';
-import { FlyBy } from '../src/sky.js';
+import { FlyBy } from '../src/effects/sky.js';
 
 test('birds and airplanes fly past, stay away for a while, then come back', () => {
   const bird = { visible: true, position: new Vector3(), rotation: {}, material: {} };
