@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRandom } from './random.js';
-import { createScuffTexture, createYarnTexture } from './textures.js';
+import { createScuffTexture, createYarnTexture } from './mopTextures.js';
 
 const HEAD_Z = -1.3; // where the pole meets the head
 const STRANDS = 84;

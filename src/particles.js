@@ -1,8 +1,18 @@
 import * as THREE from 'three';
-import { createDropletTexture } from './textures.js';
+import { createCanvas, toTexture } from './textures.js';
 
 const COUNT = 260;
 const GRAVITY = 6;
+
+function createDropletTexture() {
+  const [canvas, ctx] = createCanvas(32);
+  const g = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 32, 32);
+  return toTexture(canvas);
+}
 
 // A fixed pool of droplets and dust. New ones replace the oldest.
 export class Particles {
