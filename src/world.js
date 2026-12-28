@@ -1,5 +1,6 @@
 // The level: one street, four houses, a wall around the block. Units are metres.
 import * as THREE from 'three';
+import { createSkyline } from './skyline.js';
 import { addStreet } from './street.js';
 import { createDoorTexture, createSurfaceTextures, createWindowTexture } from './textures.js';
 
@@ -90,6 +91,8 @@ export function createWorld() {
   // Street furniture
   addBox({ x: -1.2, z: -14, w: 2.4, h: 1.4, d: 1.3, material: new THREE.MeshLambertMaterial({ color: '#3f6a55' }) });
   addStreet({ scene, boxes, solids, halfWidth: HALF_WIDTH, halfDepth: HALF_DEPTH });
+
+  scene.add(createSkyline(scene.fog.color));
 
   scene.add(new THREE.HemisphereLight('#dcecf5', '#8d8778', 2.1));
   const sun = new THREE.DirectionalLight('#fff0d2', 2.6);
