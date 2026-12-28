@@ -1,20 +1,13 @@
-// The level: one street, four houses, a wall around the block. Units are metres.
+// The level: one street, the houses along it, a wall around the block. Units are metres.
 import * as THREE from 'three';
+import { createHouses } from './houses.js';
 import { createSkyline } from './skyline.js';
 import { addStreet } from './street.js';
-import { createDoorTexture, createSurfaceTextures, createWindowTexture } from './textures.js';
 
 const HALF_WIDTH = 20;
 const HALF_DEPTH = 18;
 
 export const SPAWN = { x: -15, z: 1.5, lookAt: [2, 1.6, -4] };
-
-const HOUSES = [
-  { x: -10, z: -12, w: 9, d: 8, h: 5, wall: 'brick' },
-  { x: 8, z: -12, w: 10, d: 8, h: 4.4, wall: 'plaster' },
-  { x: -8, z: 12, w: 10, d: 8, h: 4.4, wall: 'plaster' },
-  { x: 10, z: 12, w: 9, d: 8, h: 5, wall: 'brick' },
-];
 
 // Stretches texture coordinates so that one texture tile covers `tile` metres.
 function boxGeometry(w, h, d, tile) {
@@ -28,32 +21,10 @@ function boxGeometry(w, h, d, tile) {
   return geometry;
 }
 
-function roofGeometry(w, d) {
-  const overhang = 0.4;
-  const half = d / 2 + overhang;
-  const shape = new THREE.Shape([
-    new THREE.Vector2(-half, 0),
-    new THREE.Vector2(half, 0),
-    new THREE.Vector2(0, 2),
-  ]);
-  const length = w + overhang * 2;
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
-  geometry.translate(0, 0, -length / 2);
-  geometry.rotateY(Math.PI / 2);
-  const uv = geometry.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3, uv.getY(i) / 3);
-  return geometry;
-}
-
 export function createWorld() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#b9d3de');
   scene.fog = new THREE.Fog('#b9d3de', 35, 80);
-
-  const textures = createSurfaceTextures();
-  const materials = Object.fromEntries(
-    Object.entries(textures).map(([name, map]) => [name, new THREE.MeshLambertMaterial({ map })]),
-  );
 
   const boxes = []; // what the player bumps into
   const solids = []; // what a tool can hit
@@ -71,21 +42,12 @@ export function createWorld() {
     boxes.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
   }
 
-  const windowMaterial = new THREE.MeshLambertMaterial({ map: createWindowTexture() });
-  const doorMaterial = new THREE.MeshLambertMaterial({ map: createDoorTexture() });
-  for (const { x, z, w, d, h, wall: wallName } of HOUSES) {
-    addBox({ x, z, w, d, h, material: materials[wallName] });
-    addMesh(roofGeometry(w, d), materials.roof, x, h, z);
-
-    const facing = -Math.sign(z); // fronts face the street
-    const front = z + facing * (d / 2 + 0.012);
-    const addFront = (width, height, material, offset, y) => {
-      const mesh = addMesh(new THREE.PlaneGeometry(width, height), material, x + offset, y, front);
-      mesh.rotation.y = facing > 0 ? 0 : Math.PI;
-      mesh.castShadow = false;
-    };
-    addFront(1.2, 2.3, doorMaterial, 0, 1.15);
-    for (const offset of [-3, 3]) addFront(1.2, 1.5, windowMaterial, offset, 2.3);
+  const houses = createHouses();
+  scene.add(...houses.meshes);
+  for (const collider of houses.colliders) {
+    solids.push(collider);
+    const { min, max } = new THREE.Box3().setFromObject(collider);
+    boxes.push({ minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z });
   }
 
   // Street furniture
