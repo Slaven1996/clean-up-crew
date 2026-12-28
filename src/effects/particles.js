@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createCanvas, toTexture } from './textures.js';
+import { createCanvas, toTexture } from '../textures.js';
 
 const COUNT = 260;
 const GRAVITY = 6;
@@ -15,7 +15,7 @@ function createDropletTexture() {
 }
 
 // A fixed pool of droplets and dust. New ones replace the oldest.
-export class Particles {
+class Particles {
   constructor(scene) {
     this.next = 0;
     this.items = Array.from({ length: COUNT }, () => ({
@@ -66,4 +66,43 @@ export class Particles {
     });
     this.geometry.attributes.position.needsUpdate = true;
   }
+}
+
+const NOZZLE = new THREE.Vector3(0.2, -0.24, -1.2);
+const COLORS = {
+  washer: new THREE.Color('#e4f4fb'),
+  broom: new THREE.Color('#a98352'),
+  mop: new THREE.Color('#d8efe6'),
+};
+
+export function createParticles({ scene, camera }) {
+  const particles = new Particles(scene);
+  let debt = 0;
+
+  function emit(dt, tool, hit) {
+    debt += dt * (tool.id === 'washer' ? 170 : 45);
+    const color = COLORS[tool.id];
+    const jitter = (amount) => new THREE.Vector3().randomDirection().multiplyScalar(Math.random() * amount);
+
+    for (; debt >= 1; debt--) {
+      if (tool.id === 'washer') {
+        const from = camera.localToWorld(NOZZLE.clone());
+        const to = hit?.point ?? camera.localToWorld(new THREE.Vector3(0, 0, -tool.range));
+        const speed = 22;
+        const path = to.clone().sub(from).add(jitter(tool.radius * 0.8));
+        particles.emit(from, path.clone().setLength(speed), color, path.length() / speed, false);
+      }
+      if (hit) {
+        const bounce = hit.face.normal.clone().multiplyScalar(0.8 + Math.random()).add(jitter(1.2));
+        particles.emit(hit.point.clone().add(jitter(0.3)), bounce, color, 0.35);
+      }
+    }
+  }
+
+  return {
+    update(dt, { tool, hit }) {
+      if (tool) emit(dt, tool, hit);
+      particles.update(dt);
+    },
+  };
 }
