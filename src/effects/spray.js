@@ -296,3 +296,22 @@ export class Spray {
     this.splash.material.uniforms.time.value = this.time;
   }
 }
+
+// The water from the pressure washer. It starts at the washer's nozzle.
+export function createSpray({ scene, camera, handheld }) {
+  const spray = new Spray(scene);
+  const tip = handheld.models.washer.getObjectByName('nozzle');
+  const nozzle = new THREE.Vector3();
+  const farthest = new THREE.Vector3();
+
+  return {
+    update(dt, { tool, hit }) {
+      if (tool?.id === 'washer') {
+        handToEye(tip.getWorldPosition(nozzle), handheld.camera, camera);
+        const target = hit?.point ?? camera.localToWorld(farthest.set(0, 0, -tool.range));
+        spray.aim(dt, { camera, nozzle, target, hit, radius: tool.radius });
+      }
+      spray.update(dt);
+    },
+  };
+}
