@@ -1,8 +1,8 @@
 // Background ambience and tool sounds. Where each file came from: SOUND_CREDITS.md.
-import { MARGIN, SOUNDS } from './sounds.js';
+import { MARGIN, SOUNDS } from '../sounds.js';
 
 const FADE = 0.06; // seconds; short, but long enough to avoid clicks
-const files = import.meta.glob('./sounds/*.mp3', { eager: true, query: '?url&no-inline', import: 'default' });
+const files = import.meta.glob('../sounds/*.mp3', { eager: true, query: '?url&no-inline', import: 'default' });
 
 export function createAudio() {
   let context = null;
@@ -24,7 +24,7 @@ export function createAudio() {
   }
 
   async function load(name) {
-    const response = await fetch(files[`./sounds/${name}.mp3`]);
+    const response = await fetch(files[`../sounds/${name}.mp3`]);
     if (!response.ok) throw new Error(`${response.status} loading ${name}`);
     const source = context.createBufferSource();
     source.buffer = await context.decodeAudioData(await response.arrayBuffer());
@@ -52,25 +52,23 @@ export function createAudio() {
     }
   }
 
+  addEventListener('keydown', (event) => {
+    if (event.code !== 'KeyM' || event.repeat) return;
+    muted = !muted;
+    applyVolumes();
+  });
+
   return {
-    setPlaying(next) {
-      playing = next;
-      if (playing) {
+    update(dt, state) {
+      const id = state.tool?.id ?? null;
+      if (state.playing === playing && id === toolInUse) return;
+      if (state.playing && !playing) {
         start();
         context.resume();
       }
-      applyVolumes();
-    },
-    // Called every frame. `id` is the tool being used, or null.
-    setToolInUse(id) {
-      if (id === toolInUse) return;
+      playing = state.playing;
       toolInUse = id;
       applyVolumes();
-    },
-    toggleMute() {
-      muted = !muted;
-      applyVolumes();
-      return muted;
     },
     // For browser tests.
     get levels() {

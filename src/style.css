@@ -22,14 +22,17 @@ body {
   position: absolute;
   top: 20px;
   left: 20px;
-  width: 240px;
+  width: 300px;
   padding: 10px 16px 14px;
   background: var(--ink);
 }
-#progress p { display: flex; align-items: baseline; gap: 8px; }
-#stains-left { font-size: 48px; line-height: 1; font-variant-numeric: tabular-nums; }
+#counts { display: flex; justify-content: space-between; }
+#counts p { display: flex; align-items: baseline; gap: 8px; }
+#counts strong { font-size: 48px; line-height: 1; font-variant-numeric: tabular-nums; }
 #progress-track { height: 8px; margin-top: 8px; background: #3a4854; }
 #progress-fill { height: 100%; width: 0; background: var(--hivis); transition: width 0.2s; }
+
+#carrying { margin-top: 8px; }
 
 #crosshair {
   position: absolute;
@@ -43,7 +46,7 @@ body {
   box-shadow: 0 0 0 2px var(--ink);
 }
 
-#target {
+#target, #prompt {
   position: absolute;
   top: calc(50% + 28px);
   left: 50%;
@@ -52,7 +55,8 @@ body {
   background: var(--ink);
   white-space: nowrap;
 }
-#target:empty { display: none; }
+#prompt { top: calc(50% + 66px); background: var(--hivis); color: var(--ink); }
+#target:empty, #prompt:empty { display: none; }
 
 #tools {
   position: absolute;
