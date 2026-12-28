@@ -1,50 +1,9 @@
 // The tool in the player's hands. It has its own scene, drawn on top of the world,
 // so it never pokes through a wall.
 import * as THREE from 'three';
+import { createBroom } from './broom.js';
+import { createMop } from './mop.js';
 import { createWasher } from './washer.js';
-
-const paint = (color) => new THREE.MeshLambertMaterial({ color });
-
-function part(group, geometry, material, x, y, z) {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(x, y, z);
-  group.add(mesh);
-  return mesh;
-}
-
-// A cylinder lying along the z axis.
-const rod = (radius, length) => new THREE.CylinderGeometry(radius, radius, length, 12).rotateX(Math.PI / 2);
-
-function createPole(handleColor) {
-  const group = new THREE.Group();
-  part(group, rod(0.018, 1.5), paint(handleColor), 0, 0, -0.55);
-  group.position.set(0.42, -0.3, -0.55);
-  group.rotation.set(-0.2, 0.22, 0);
-  return group;
-}
-
-function createBroom() {
-  const group = createPole('#c08a4e');
-  part(group, new THREE.BoxGeometry(0.42, 0.06, 0.09), paint('#a33b2c'), 0, 0, -1.3);
-  const straw = [paint('#d9b45c'), paint('#c39d48')];
-  for (let i = 0; i < 14; i++) {
-    part(group, new THREE.BoxGeometry(0.026, 0.19, 0.08), straw[i % 2], -0.195 + i * 0.03, -0.12, -1.3);
-  }
-  return group;
-}
-
-function createMop() {
-  const group = createPole('#3f86a8');
-  part(group, new THREE.BoxGeometry(0.24, 0.06, 0.1), paint('#e9e6dc'), 0, 0, -1.3);
-  const strings = [paint('#e6e2d3'), paint('#c9d3d2')];
-  for (let i = 0; i < 18; i++) {
-    const spread = (i - 8.5) / 8.5;
-    const strand = part(group, new THREE.CapsuleGeometry(0.017, 0.2, 3, 6), strings[i % 2],
-      spread * 0.17, -0.12, -1.3 + (i % 3) * 0.035);
-    strand.rotation.z = spread * 0.5;
-  }
-  return group;
-}
 
 export class Handheld {
   constructor() {

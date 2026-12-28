@@ -82,7 +82,8 @@ export function install() {
   };
 }
 
-// The benchmark scene: spray every stain in turn, always from the same places.
+// The benchmark scene: clean every stain in turn with the tool made for it, always from
+// the same places.
 export async function play({ warmupMs, stainMs, frameMs }) {
   const { bench, game } = window;
   const { camera, player, renderer, stains } = game;
@@ -95,8 +96,14 @@ export async function play({ warmupMs, stainMs, frameMs }) {
   // Count the whole frame: the game draws the street and the tool separately.
   renderer.info.autoReset = false;
 
+  const keys = { grime: 'Digit1', dirt: 'Digit2', spill: 'Digit3' };
+  let key = null;
   const visit = (index) => {
-    const { mesh } = stains[index % stains.length];
+    const { mesh, kind } = stains[index % stains.length];
+    if (key !== keys[kind]) {
+      key = keys[kind];
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: key }));
+    }
     const normal = new Vector3(0, 0, 1).applyQuaternion(mesh.quaternion);
     const offset = normal.y > 0.5
       ? new Vector3(-mesh.position.x, 0, -mesh.position.z).setLength(2.5) // on the ground
