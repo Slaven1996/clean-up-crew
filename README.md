@@ -1,6 +1,6 @@
 # Clean-up crew
 
-A small first-person game about cleaning up a city, built with [three.js](https://threejs.org). Clean every stain on the block to beat the level.
+A small first-person game about cleaning up a city, built with [three.js](https://threejs.org). Clean every stain and bin every piece of trash on the block to beat the level.
 
 Play it at <https://slaven1996.github.io/clean-up-crew/>. You need a keyboard and a mouse.
 
@@ -9,6 +9,8 @@ Play it at <https://slaven1996.github.io/clean-up-crew/>. You need a keyboard an
 The start screen lists every key.
 
 The pressure washer reaches far and is best on grime. The broom is best on dirt and the mop on spills. Any tool can clean any stain, but the wrong one takes four times as long.
+
+You can carry five pieces of trash at a time. Drop them in a trash can on the street, or at a marked drop-off: the dumpster or the wheelie bins.
 
 ## Run it locally
 

@@ -8,6 +8,7 @@ import { createHud } from './hud.js';
 import { Player } from './player.js';
 import { createStains } from './stains.js';
 import { cleaningSpeed, TOOLS } from './tools.js';
+import { HeldBag, Trash } from './trash.js';
 import { createWorld } from './world.js';
 
 const canvas = document.getElementById('scene');
@@ -15,15 +16,17 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.autoClear = false;
 renderer.shadowMap.enabled = true;
-// Nothing that casts a shadow moves, so the shadows are drawn once.
+// The shadows are drawn once, and again only when a piece of trash is picked up.
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
 
 const { scene, boxes, solids } = createWorld();
 const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 400);
 const stains = createStains(scene);
+const trash = new Trash({ scene, boxes, solids });
 const player = new Player(camera, canvas, boxes);
 const handheld = new Handheld();
+const heldBag = new HeldBag(handheld.hands, trash.materials);
 const effects = EFFECTS.map((create) => create({ scene, renderer, camera, handheld }));
 const hud = createHud();
 
@@ -37,6 +40,10 @@ let seconds = 0;
 
 const playing = () => player.controls.isLocked;
 const stainsLeft = () => stains.filter((stain) => !stain.clean).length;
+
+function showProgress() {
+  hud.setProgress(stainsLeft(), stains.length, trash.carry);
+}
 
 function selectTool(next) {
   tool = next;
@@ -54,9 +61,11 @@ function restart() {
   won = false;
   seconds = 0;
   for (const stain of stains) stain.reset();
+  trash.reset();
+  renderer.shadowMap.needsUpdate = true;
   player.respawn();
   selectTool(TOOLS[0]);
-  hud.setProgress(stainsLeft(), stains.length);
+  showProgress();
 }
 
 function clean(dt) {
@@ -75,10 +84,11 @@ function clean(dt) {
     }
   }
 
-  const left = stainsLeft();
+  trash.aim(raycaster.ray, hit);
   hud.setTarget(target, tool);
-  hud.setProgress(left, stains.length);
-  if (left === 0) win();
+  hud.setPrompt(trash.prompt);
+  showProgress();
+  if (stainsLeft() === 0 && trash.carry.left === 0) win();
   return hit;
 }
 
@@ -100,8 +110,10 @@ function frame(now) {
     seconds += dt;
     player.update(dt);
     camera.updateMatrixWorld();
+    trash.update(dt);
     state.hit = clean(dt);
     handheld.update(dt, { using, walking: player.walking });
+    heldBag.update(dt, trash.carry.held.length);
   }
   for (const stain of stains) stain.update(dt);
   for (const effect of effects) effect.update(dt, state);
@@ -129,8 +141,8 @@ player.controls.addEventListener('unlock', () => {
   player.keys.clear();
   hud.showOverlay(
     won
-      ? { title: 'Level complete', text: `All ${stains.length} stains cleaned in ${formatTime(seconds)}.`, button: 'Play again' }
-      : { title: 'Paused', text: `${stainsLeft()} of ${stains.length} stains left.`, button: 'Keep cleaning', controls: true },
+      ? { title: 'Level complete', text: `All ${stains.length} stains cleaned and ${trash.carry.total} pieces of trash binned in ${formatTime(seconds)}.`, button: 'Play again' }
+      : { title: 'Paused', text: `${stainsLeft()} of ${stains.length} stains and ${trash.carry.left} of ${trash.carry.total} pieces of trash left.`, button: 'Keep cleaning', controls: true },
   );
 });
 addEventListener('mousedown', (event) => {
@@ -142,19 +154,24 @@ addEventListener('mouseup', (event) => {
 addEventListener('keydown', (event) => {
   const match = playing() && event.code.match(/^(?:Digit|Numpad)([1-3])$/);
   if (match) selectTool(TOOLS[match[1] - 1]);
+  if (event.code === 'KeyE' && !event.repeat && playing() && trash.use(camera)) {
+    renderer.shadowMap.needsUpdate = true;
+  }
 });
 addEventListener('resize', resize);
 
 resize();
 selectTool(tool);
-hud.setProgress(stainsLeft(), stains.length);
+showProgress();
 hud.showOverlay({
   title: 'Clean-up crew',
-  text: `This block has ${stains.length} stains. Get rid of all of them.`,
+  text: `This block has ${stains.length} stains and ${trash.carry.total} pieces of trash. Get rid of all of them.`,
   button: 'Start cleaning',
   controls: true,
 });
+// Prepares every tool and the trash bag now, so that showing one never causes a stutter.
+renderer.compile(handheld.scene, handheld.camera);
 renderer.setAnimationLoop(frame);
 
 // Lets a browser test place the player. Left out of the released build.
-if (import.meta.env.DEV) window.game = { camera, player, stains, solids, renderer };
+if (import.meta.env.DEV) window.game = { camera, player, stains, trash, solids, renderer };

@@ -11,11 +11,16 @@
 
     <div id="hud" hidden>
       <div id="progress">
-        <p><strong id="stains-left"></strong> <span id="stains-label"></span></p>
+        <div id="counts">
+          <p><strong id="stains-left"></strong> <span id="stains-label"></span></p>
+          <p><strong id="trash-left"></strong> <span>trash left</span></p>
+        </div>
         <div id="progress-track"><div id="progress-fill"></div></div>
+        <p id="carrying"></p>
       </div>
       <div id="crosshair"></div>
       <p id="target"></p>
+      <p id="prompt"></p>
       <ol id="tools"></ol>
     </div>
 
@@ -29,6 +34,7 @@
           <!-- src/hud.js adds the abilities in src/abilities/ here. -->
           <div id="look-control"><dt>Mouse</dt><dd>Look</dd></div>
           <div><dt>Hold click</dt><dd>Clean</dd></div>
+          <div><dt>E</dt><dd>Pick up trash, or drop it in a bin</dd></div>
           <div><dt>1 2 3</dt><dd>Switch tool</dd></div>
           <div><dt>Esc</dt><dd>Pause</dd></div>
         </dl>

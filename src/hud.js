@@ -1,3 +1,4 @@
+import { CARRY_LIMIT } from './carry.js';
 import { bestToolFor, STAIN_NAMES, TOOLS } from './tools.js';
 import { ABILITIES } from './abilities/index.js';
 
@@ -43,10 +44,16 @@ export function createHud() {
     setTool(tool) {
       toolItems.forEach((item, i) => item.classList.toggle('active', TOOLS[i] === tool));
     },
-    setProgress(left, total) {
+    setProgress(left, total, trash) {
       setText($('stains-left'), String(left));
       setText($('stains-label'), left === 1 ? 'stain left' : 'stains left');
-      $('progress-fill').style.width = `${((total - left) / total) * 100}%`;
+      setText($('trash-left'), String(trash.left));
+      setText($('carrying'), `Carrying ${trash.held.length} of ${CARRY_LIMIT}`);
+      const all = total + trash.total;
+      $('progress-fill').style.width = `${((all - left - trash.left) / all) * 100}%`;
+    },
+    setPrompt(text) {
+      setText($('prompt'), text);
     },
     setTarget(stain, tool) {
       if (!stain) return setText($('target'), '');
