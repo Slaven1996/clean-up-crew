@@ -10,11 +10,13 @@
 //   playing  false while the start, pause or end screen shows
 //   tool     the tool being used right now, or null
 //   hit      what the player aims at, as three.js reports it. Undefined if out of reach
+import { createAudio } from './audio.js';
 import { createParticles } from './particles.js';
 import { createSky } from './sky.js';
 import { createSpray } from './spray.js';
 
 export const EFFECTS = [
+  createAudio,
   createParticles,
   createSky,
   createSpray,

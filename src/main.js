@@ -174,4 +174,4 @@ renderer.compile(handheld.scene, handheld.camera);
 renderer.setAnimationLoop(frame);
 
 // Lets a browser test place the player. Left out of the released build.
-if (import.meta.env.DEV) window.game = { camera, player, stains, trash, solids, renderer };
+if (import.meta.env.DEV) window.game = { camera, player, stains, trash, effects, solids, renderer };
