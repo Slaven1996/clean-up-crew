@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 import { createRandom } from './random.js';
 
-function toTexture(canvas) {
+export function toTexture(canvas) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
 }
 
-function createCanvas(width, height = width) {
+export function createCanvas(width, height = width) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
