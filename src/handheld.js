@@ -3,32 +3,7 @@
 import * as THREE from 'three';
 import { createBroom } from './broom.js';
 import { createMop } from './mop.js';
-
-const paint = (color) => new THREE.MeshLambertMaterial({ color });
-
-function part(group, geometry, material, x, y, z) {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(x, y, z);
-  group.add(mesh);
-  return mesh;
-}
-
-// A cylinder lying along the z axis.
-const rod = (radius, length) => new THREE.CylinderGeometry(radius, radius, length, 12).rotateX(Math.PI / 2);
-
-function createWasher() {
-  const group = new THREE.Group();
-  const yellow = paint('#f2c21a');
-  const dark = paint('#2a3036');
-  const steel = paint('#aab4ba');
-  part(group, new THREE.BoxGeometry(0.06, 0.08, 0.28), yellow, 0, 0, 0);
-  part(group, new THREE.BoxGeometry(0.04, 0.18, 0.06), dark, 0, -0.14, 0.08).rotation.x = 0.3;
-  part(group, rod(0.013, 0.6), steel, 0, 0.01, -0.45);
-  part(group, rod(0.022, 0.1), dark, 0, 0.01, -0.78);
-  group.position.set(0.3, -0.27, -0.6);
-  group.rotation.set(0.06, 0.16, 0);
-  return group;
-}
+import { createWasher } from './washer.js';
 
 export class Handheld {
   constructor() {
