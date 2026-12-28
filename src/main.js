@@ -21,7 +21,7 @@ renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
 
 const { scene, boxes, solids } = createWorld();
-const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 120);
+const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 400);
 const stains = createStains(scene);
 const player = new Player(camera, canvas, boxes);
 const particles = new Particles(scene);
@@ -131,6 +131,7 @@ function frame(now) {
     handheld.update(dt, { using, walking: player.walking });
   }
   particles.update(dt);
+  for (const stain of stains) stain.update(dt);
   sky.update(dt, camera);
 
   renderer.clear();
