@@ -1,6 +1,7 @@
 // The tool in the player's hands. It has its own scene, drawn on top of the world,
 // so it never pokes through a wall.
 import * as THREE from 'three';
+import { createMop } from './mop.js';
 
 const paint = (color) => new THREE.MeshLambertMaterial({ color });
 
@@ -42,19 +43,6 @@ function createBroom() {
   const straw = [paint('#d9b45c'), paint('#c39d48')];
   for (let i = 0; i < 14; i++) {
     part(group, new THREE.BoxGeometry(0.026, 0.19, 0.08), straw[i % 2], -0.195 + i * 0.03, -0.12, -1.3);
-  }
-  return group;
-}
-
-function createMop() {
-  const group = createPole('#3f86a8');
-  part(group, new THREE.BoxGeometry(0.24, 0.06, 0.1), paint('#e9e6dc'), 0, 0, -1.3);
-  const strings = [paint('#e6e2d3'), paint('#c9d3d2')];
-  for (let i = 0; i < 18; i++) {
-    const spread = (i - 8.5) / 8.5;
-    const strand = part(group, new THREE.CapsuleGeometry(0.017, 0.2, 3, 6), strings[i % 2],
-      spread * 0.17, -0.12, -1.3 + (i % 3) * 0.035);
-    strand.rotation.z = spread * 0.5;
   }
   return group;
 }
