@@ -1,11 +1,11 @@
 // The level: one street, four houses, a wall around the block. Units are metres.
 import * as THREE from 'three';
 import { createSkyline } from './skyline.js';
+import { addStreet } from './street.js';
 import { createDoorTexture, createSurfaceTextures, createWindowTexture } from './textures.js';
 
 const HALF_WIDTH = 20;
 const HALF_DEPTH = 18;
-const ROAD_HALF = 4;
 
 export const SPAWN = { x: -15, z: 1.5, lookAt: [2, 1.6, -4] };
 
@@ -54,7 +54,6 @@ export function createWorld() {
   const materials = Object.fromEntries(
     Object.entries(textures).map(([name, map]) => [name, new THREE.MeshLambertMaterial({ map })]),
   );
-  const plain = (color) => new THREE.MeshLambertMaterial({ color });
 
   const boxes = []; // what the player bumps into
   const solids = []; // what a tool can hit
@@ -70,36 +69,6 @@ export function createWorld() {
   function addBox({ x, z, w, h, d, material, tile = 2 }) {
     solids.push(addMesh(boxGeometry(w, h, d, tile), material, x, h / 2, z));
     boxes.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
-  }
-
-  function addGround(width, depth, material, tile, y) {
-    const geometry = new THREE.PlaneGeometry(width, depth).rotateX(-Math.PI / 2);
-    const uv = geometry.attributes.uv;
-    for (let i = 0; i < uv.count; i++) {
-      uv.setXY(i, (uv.getX(i) * width) / tile, (uv.getY(i) * depth) / tile);
-    }
-    const mesh = addMesh(geometry, material, 0, y, 0);
-    mesh.castShadow = false;
-    return mesh;
-  }
-
-  solids.push(addGround(HALF_WIDTH * 2, HALF_DEPTH * 2, materials.paving, 4, 0));
-  addGround(HALF_WIDTH * 2, ROAD_HALF * 2, materials.asphalt, 4, 0.01);
-
-  const curb = plain('#c4c3bd');
-  for (const z of [-ROAD_HALF, ROAD_HALF]) {
-    addMesh(new THREE.BoxGeometry(HALF_WIDTH * 2, 0.08, 0.22), curb, 0, 0.04, z);
-  }
-  const paint = plain('#dedbcb');
-  for (let x = -18; x <= 18; x += 4) {
-    const dash = addMesh(new THREE.PlaneGeometry(2, 0.16).rotateX(-Math.PI / 2), paint, x, 0.02, 0);
-    dash.castShadow = false;
-  }
-
-  const wall = { h: 3, material: materials.concrete, tile: 3 };
-  for (const side of [-1, 1]) {
-    addBox({ ...wall, x: 0, z: side * HALF_DEPTH, w: HALF_WIDTH * 2, d: 0.5 });
-    addBox({ ...wall, x: side * HALF_WIDTH, z: 0, w: 0.5, d: HALF_DEPTH * 2 });
   }
 
   const windowMaterial = new THREE.MeshLambertMaterial({ map: createWindowTexture() });
@@ -120,16 +89,8 @@ export function createWorld() {
   }
 
   // Street furniture
-  addBox({ x: -1.2, z: -14, w: 2.4, h: 1.4, d: 1.3, material: plain('#3f6a55') });
-  addBox({ x: 0.8, z: 15, w: 1.1, h: 1.1, d: 1.1, material: plain('#9a7b52') });
-  addBox({ x: 2, z: 15.2, w: 0.8, h: 0.8, d: 0.8, material: plain('#a88a60') });
-  const metal = plain('#454d54');
-  const lamp = new THREE.MeshBasicMaterial({ color: '#fff3cf' });
-  for (const [x, z] of [[-3.5, -4.9], [4.5, 4.9]]) {
-    addBox({ x, z, w: 0.16, h: 4.6, d: 0.16, material: metal });
-    addMesh(new THREE.BoxGeometry(0.16, 0.12, 1.4), metal, x, 4.6, z - Math.sign(z) * 0.6);
-    addMesh(new THREE.BoxGeometry(0.24, 0.08, 0.5), lamp, x, 4.5, z - Math.sign(z) * 1);
-  }
+  addBox({ x: -1.2, z: -14, w: 2.4, h: 1.4, d: 1.3, material: new THREE.MeshLambertMaterial({ color: '#3f6a55' }) });
+  addStreet({ scene, boxes, solids, halfWidth: HALF_WIDTH, halfDepth: HALF_DEPTH });
 
   scene.add(createSkyline(scene.fog.color));
 
