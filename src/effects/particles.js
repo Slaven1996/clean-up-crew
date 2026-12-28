@@ -29,7 +29,7 @@ class Particles {
     this.geometry = new THREE.BufferGeometry();
     this.geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
     this.geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3));
-    const points = new THREE.Points(
+    this.points = new THREE.Points(
       this.geometry,
       new THREE.PointsMaterial({
         size: 0.13,
@@ -39,8 +39,8 @@ class Particles {
         depthWrite: false,
       }),
     );
-    points.frustumCulled = false;
-    scene.add(points);
+    this.points.frustumCulled = false;
+    scene.add(this.points);
   }
 
   emit(position, velocity, color, life, falls = true) {
@@ -56,6 +56,8 @@ class Particles {
   }
 
   update(dt) {
+    this.points.visible = this.items.some((item) => item.life > 0);
+    if (!this.points.visible) return;
     this.items.forEach((item, i) => {
       if (item.life <= 0) return;
       item.life -= dt;
@@ -68,40 +70,30 @@ class Particles {
   }
 }
 
-const NOZZLE = new THREE.Vector3(0.2, -0.24, -1.2);
 const COLORS = {
-  washer: new THREE.Color('#e4f4fb'),
   broom: new THREE.Color('#a98352'),
   mop: new THREE.Color('#d8efe6'),
 };
 
-export function createParticles({ scene, camera }) {
+export function createParticles({ scene }) {
   const particles = new Particles(scene);
   let debt = 0;
 
   function emit(dt, tool, hit) {
-    debt += dt * (tool.id === 'washer' ? 170 : 45);
+    debt += dt * 45;
     const color = COLORS[tool.id];
     const jitter = (amount) => new THREE.Vector3().randomDirection().multiplyScalar(Math.random() * amount);
 
     for (; debt >= 1; debt--) {
-      if (tool.id === 'washer') {
-        const from = camera.localToWorld(NOZZLE.clone());
-        const to = hit?.point ?? camera.localToWorld(new THREE.Vector3(0, 0, -tool.range));
-        const speed = 22;
-        const path = to.clone().sub(from).add(jitter(tool.radius * 0.8));
-        particles.emit(from, path.clone().setLength(speed), color, path.length() / speed, false);
-      }
-      if (hit) {
-        const bounce = hit.face.normal.clone().multiplyScalar(0.8 + Math.random()).add(jitter(1.2));
-        particles.emit(hit.point.clone().add(jitter(0.3)), bounce, color, 0.35);
-      }
+      if (!hit) continue;
+      const bounce = hit.face.normal.clone().multiplyScalar(0.8 + Math.random()).add(jitter(1.2));
+      particles.emit(hit.point.clone().add(jitter(0.3)), bounce, color, 0.35);
     }
   }
 
   return {
     update(dt, { tool, hit }) {
-      if (tool) emit(dt, tool, hit);
+      if (tool && tool.id !== 'washer') emit(dt, tool, hit); // the washer has its own spray
       particles.update(dt);
     },
   };
