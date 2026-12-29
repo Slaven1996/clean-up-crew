@@ -84,10 +84,17 @@ export function install() {
 
 // The benchmark scene: clean every stain in turn with the tool made for it, always from
 // the same places.
-export async function play({ warmupMs, stainMs, frameMs, place }) {
+export async function play({ warmupMs, stainMs, frameMs, place, job }) {
   const { bench, game } = window;
   if (place && !game.goTo?.(place)) console.warn(`No ${place} here, so this measures the first place`);
   game.buyStainUpgrades?.(); // or tough stains would not give way
+  if (job) {
+    const type = game.game?.jobTypes?.find(({ id }) => id === job);
+    if (type) {
+      game.progress.earn(1e6); // the highest ranks have the largest jobs
+      game.game.start(game.game.job.place, type);
+    } else console.warn(`No ${job} job here, so this measures the usual one`);
+  }
   const { camera, player, renderer, stains } = game;
   const Vector3 = camera.position.constructor;
 
@@ -111,7 +118,11 @@ export async function play({ warmupMs, stainMs, frameMs, place }) {
     const offset = normal.y > 0.5
       ? new Vector3(-mesh.position.x, 0, -mesh.position.z).setLength(2.5) // on the ground
       : normal.multiplyScalar(3); // on a wall
-    camera.position.set(mesh.position.x + offset.x, 1.7, mesh.position.z + offset.z);
+    const stand = (share) =>
+      camera.position.set(mesh.position.x + offset.x * share, 1.7, mesh.position.z + offset.z * share);
+    stand(1);
+    // Come closer where something is in the way, such as in the gap behind a house.
+    if (game.trash?.inSight?.(camera.position, mesh.position) === false) stand(0.45);
     camera.lookAt(mesh.position);
     camera.updateMatrix();
   };

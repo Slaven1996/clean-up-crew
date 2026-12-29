@@ -47,6 +47,53 @@ export const homeStreet = {
     ['bottle', 3.6, 8.6, 0.3], ['can', -1.4, 11.8, 2.1], ['paper', 3.8, 13.4, 1.9],
   ],
 
+  // Extra stains keep clear of each other, of the ones above and of the curbs.
+  extraSpots: {
+    wall: [
+      { at: [-14.5, 1.7, -9.7], facing: WEST, size: 2.4 },
+      { at: [-14.5, 1.6, -12.2], facing: WEST, size: 2 },
+      { at: [-12.4, 1.7, -16], facing: NORTH, size: 2.2 },
+      { at: [13, 1.6, -9.7], facing: EAST, size: 2.4 },
+      { at: [13, 1.5, -12.2], facing: EAST, size: 2 },
+      { at: [10.6, 1.6, -16], facing: NORTH, size: 2.2 },
+      { at: [-13, 1.6, 9.7], facing: WEST, size: 2.4 },
+      { at: [-13, 1.5, 12.2], facing: WEST, size: 2 },
+      { at: [-5.4, 1.6, 16], facing: SOUTH, size: 2.2 },
+      { at: [14.5, 1.7, 9.7], facing: EAST, size: 2.4 },
+      { at: [14.5, 1.6, 12.2], facing: EAST, size: 2 },
+      { at: [7.6, 1.7, 16], facing: SOUTH, size: 2.2 },
+      // On the wall around the block, between its posts.
+      { at: [-19.75, 1.5, 0], facing: EAST, size: 2.4 },
+      { at: [19.75, 1.5, 0], facing: WEST, size: 2.4 },
+      { at: [-19.75, 1.4, 8], facing: EAST, size: 2.2 },
+      { at: [19.75, 1.4, -8], facing: WEST, size: 2.2 },
+    ],
+    ground: [
+      { at: [-17.6, 0, 1.7], facing: UP, size: 2.2 },
+      { at: [-12.4, 0, -2.2], facing: UP, size: 2 },
+      { at: [-4.7, 0, 2.4], facing: UP, size: 2 },
+      { at: [3.4, 0, 0.3], facing: UP, size: 2.4 },
+      { at: [7, 0, -2.2], facing: UP, size: 2 },
+      { at: [17.4, 0, -1.9], facing: UP, size: 2.2 },
+      { at: [-16.4, 0, -6], facing: UP, size: 2.2 },
+      { at: [-11.5, 0, 5.9], facing: UP, size: 2 },
+      { at: [1.4, 0, 6.2], facing: UP, size: 2 },
+      { at: [16.8, 0, -6.2], facing: UP, size: 2.2 },
+      { at: [-17.2, 0, -12], facing: UP, size: 2.4 },
+      { at: [16.6, 0, -13], facing: UP, size: 2.4 },
+      { at: [-16.6, 0, 12.6], facing: UP, size: 2.4 },
+      { at: [17.4, 0, 12.8], facing: UP, size: 2.2 },
+      { at: [1.4, 0, -7.2], facing: UP, size: 1.8 },
+      { at: [2.6, 0, 11.9], facing: UP, size: 2 },
+    ],
+    litter: [
+      [-18.4, -3.1, 0.5], [-15.4, -14.6, 2.2], [-18.2, -9.2, 1.1], [-9.6, -2.9, 0.8],
+      [-7.2, -17, 1.9], [6.6, -17, 0.4], [18.6, -10.6, 2.9], [13.2, -1.2, 1.5],
+      [18.4, 2.4, 0.1], [12.4, 5.6, 2.3], [15.8, 15.6, 1.2], [-15, 6.4, 0.6],
+      [-18.6, 15.2, 2.8], [-9.4, 17, 1.7],
+    ],
+  },
+
   bins: [
     { kind: 'litter', x: -4.6, z: -4.9, turn: 0 },
     { kind: 'litter', x: 5.6, z: 4.9, turn: Math.PI },

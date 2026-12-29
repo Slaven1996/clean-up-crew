@@ -19,12 +19,14 @@
 //   hit      what the player aims at, as three.js reports it. Undefined if out of reach
 import { createAudio } from './audio.js';
 import { createParticles } from './particles.js';
+import { createRankUp } from './rankUp.js';
 import { createSky } from './sky.js';
 import { createSpray } from './spray.js';
 
 export const EFFECTS = [
   createAudio,
   createParticles,
+  createRankUp,
   createSky,
   createSpray,
 ];
