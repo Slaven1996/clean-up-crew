@@ -14,7 +14,9 @@ Prices, payments and rules are plain settings in `src/config/`. Most changes are
 | Add a kind of job | A file in `src/jobs/` |
 | Add a place | A file in `src/places/` |
 | Add a screen to the pause menu | A file in `src/screens/` |
-| Add a sound or a visual effect | A file in `src/effects/` |
+| Change what gets a "+$10" pop-up, or how long it stays | `src/config/rewards.js` |
+| Add a sound, or change a volume | An entry in `src/sounds.js`, its file in `src/sounds/` and its credit in `SOUND_CREDITS.md` |
+| Add a visual effect | A file in `src/effects/` |
 
 Each of those folders has an `index.js` that lists what is in it and says what a new file must contain. Nothing else needs to change.
 
