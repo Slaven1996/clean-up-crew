@@ -252,7 +252,9 @@ export function createSkyline(haze) {
       varying vec2 vUv;
       varying vec3 vTint;
       varying float vHaze;
+      varying vec2 vGround;
       void main() {
+        vGround = position.xz;
         vUv = uv;
         vTint = tint;
         vHaze = haze;
@@ -264,7 +266,11 @@ export function createSkyline(haze) {
       varying vec2 vUv;
       varying vec3 vTint;
       varying float vHaze;
+      varying vec2 vGround;
       void main() {
+        #ifdef COAST
+          if (vGround.y < (abs(vGround.x) > HEADLAND_FROM ? COAST - HEADLAND_OUT : COAST)) discard; // as in coastAt
+        #endif
         gl_FragColor = vec4(mix(texture2D(map, vUv).rgb * vTint, hazeColor, vHaze), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -276,4 +282,23 @@ export function createSkyline(haze) {
   mesh.renderOrder = 1;
   mesh.matrixAutoUpdate = false;
   return mesh;
+}
+
+// Past this distance to either side the coast lies further out, because a straight one would
+// cut through a row of skyscrapers.
+export const HEADLAND = { from: 120, out: 11 };
+
+// Where the sea begins at `x`, for a coast at `z`.
+export const coastAt = (x, z) => (Math.abs(x) > HEADLAND.from ? z - HEADLAND.out : z);
+
+// Removes everything north of `z`, so that a place at the coast looks out on open sea. Without
+// `z` the city is whole again.
+export function cutSkyline({ material }, z) {
+  if (material.defines.COAST === z?.toFixed(1)) return;
+  material.defines = z === undefined ? {} : {
+    COAST: z.toFixed(1),
+    HEADLAND_FROM: HEADLAND.from.toFixed(1),
+    HEADLAND_OUT: HEADLAND.out.toFixed(1),
+  };
+  material.needsUpdate = true;
 }
