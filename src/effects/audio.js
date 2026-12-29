@@ -8,7 +8,7 @@ const loops = Object.entries(SOUNDS).filter(([, sound]) => !sound.on);
 const shorts = Object.entries(SOUNDS).filter(([, sound]) => sound.on);
 const files = import.meta.glob('../sounds/*.mp3', { eager: true, query: '?url&no-inline', import: 'default' });
 
-export function createAudio({ events }) {
+export function createAudio({ events, outdoors }) {
   let context = null;
   let master = null; // the loops, which stop when the game pauses
   let moments = null; // the short sounds, which finish even if the job just ended
@@ -20,13 +20,16 @@ export function createAudio({ events }) {
 
   const fade = (gain, value) => gain.gain.setTargetAtTime(value, context.currentTime, FADE);
 
+  const heard = (sound) =>
+    (!sound.tool || sound.tool === toolInUse) && (!sound.outdoors || outdoors.visible);
+
   // Every loop plays all the time, silently when it isn't needed.
   function applyVolumes() {
     if (!context) return;
     fade(master, playing && !muted ? 1 : 0);
     fade(moments, muted ? 0 : 1);
     for (const [name, sound] of loops) {
-      if (gains[name]) fade(gains[name], !sound.tool || sound.tool === toolInUse ? sound.volume : 0);
+      if (gains[name]) fade(gains[name], heard(sound) ? sound.volume : 0);
     }
   }
 
@@ -70,6 +73,8 @@ export function createAudio({ events }) {
     // Something that pays nothing makes no sound, like it gets no pop-up.
     events.on(on, ({ pay }) => pay !== 0 && playShort(name));
   }
+
+  events.on('job-started', applyVolumes); // the new place may be indoors
 
   // Browsers only allow sound after a click, so nothing is loaded before the first one.
   function start() {
