@@ -50,7 +50,7 @@ test('the screen follows the job from start to pause to end', () => {
   assert.match(overlayFor(game).text, /1 stain and 1 piece of trash\. 2 more stars will open Second place\./);
 
   game.job.stainCleaned(ordinary.kind);
-  assert.match(overlayFor(game).text, /1 more star will open Second place\./);
+  assert.match(overlayFor(game).text, /still has 1 piece of trash\. 1 more star will open Second place\./);
 
   game.job.trashBinned('can');
   assert.equal(overlayFor(game).title, 'First place is clean');

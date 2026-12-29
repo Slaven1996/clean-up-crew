@@ -3,8 +3,9 @@ import { starsMissing } from './game/stars.js';
 
 export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-const stains = (n) => count(n, 'stain');
-const trash = (n) => count(n, 'piece of trash', 'pieces of trash');
+const stains = (n) => n && count(n, 'stain');
+const trash = (n) => n && count(n, 'piece of trash', 'pieces of trash');
+const list = (...parts) => parts.filter(Boolean).join(' and ');
 
 // Points to an open place without any stars yet, or else to the next one to open.
 function whatNext({ places, job, progress }) {
@@ -26,21 +27,21 @@ export function overlayFor(game) {
   if (job.finished) {
     return {
       title: `${place.name} is clean`,
-      text: say(`You cleaned ${stains(stainsTotal)} and binned ${trash(total.trash)}.`, whatNext(game)),
+      text: say(`You got rid of ${list(stains(stainsTotal), trash(total.trash))}.`, whatNext(game)),
       button: 'Clean it again',
     };
   }
   if (isUntouched(job)) {
     return {
       title: 'Clean-up crew',
-      text: say(`${place.name}: ${place.about}`, `It has ${stains(stainsTotal)} and ${trash(total.trash)}. Take all the time you like.`),
+      text: say(`${place.name}: ${place.about}`, `It has ${list(stains(stainsTotal), trash(total.trash))}. Take all the time you like.`),
       button: 'Start cleaning',
       controls: true,
     };
   }
   return {
     title: 'Paused',
-    text: say(`${place.name} still has ${stains(stainsLeft)} and ${trash(left.trash)}.`, whatNext(game)),
+    text: say(`${place.name} still has ${list(stains(stainsLeft), trash(left.trash))}.`, whatNext(game)),
     button: 'Keep cleaning',
     controls: true,
   };
