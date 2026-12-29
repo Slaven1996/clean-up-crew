@@ -1,11 +1,11 @@
 ---
 name: game-pull-request
-description: Use when work on the Clean up crew game is complete and needs a pull request, or when updating one. Covers summary, screenshots, merge risk, security and before/after performance.
+description: Use when work on the Clean up crew game is complete and needs a pull request, or when updating one. Covers summary, screenshots, merge risk, security and before/after performance, then merges it if the risk is low or medium.
 ---
 
 # Create a pull request
 
-The reader is deciding whether to merge into `main`, possibly without reading the code. Give them an honest, evidence-based picture in a few minutes.
+Low and medium risk pull requests are merged right after they are opened, without a human review. High risk ones wait for Slaven, who may decide without reading the code. Either way, the description must give an honest, evidence-based picture in a few minutes.
 
 Every pull request has all five sections below, in order. If one does not apply, keep its heading and say why in one sentence. Never invent a number, screenshot or test result. If you could not get one, say what is missing and why.
 
@@ -16,7 +16,12 @@ Every pull request has all five sections below, in order. If one does not apply,
 3. **Collect the "before" evidence** from the merge base (`git merge-base origin/main HEAD`), using a separate worktree so your work is untouched. Collect the "after" evidence from the branch.
 4. **Write the description** with the template below. If the repository has its own pull request template, fill that in and add any of the five sections it lacks. Keep any attribution lines the environment requires.
 5. **Push the branch and open the pull request** against `main`. Use a short title that says what changes, such as "Add double jump to the player".
-6. **Check the opened page**: images load, tables render, and all five sections are there. Then share the link. Do not merge unless the user asks.
+6. **Check the opened page**: images load, tables render, and all five sections are there. Then share the link.
+7. **Merge it or leave it**, depending on the level in the Risk section:
+   - **Low or medium:** use the **merge-pull-request** skill on it right away. Do not ask first.
+   - **High:** do not merge. Tell the user that it needs their review, and why it is high.
+
+Step 7 covers only a pull request that you opened for the user, that targets `main` and is not a draft. Leave it open if the user asked to look at it first.
 
 When later commits change behavior, update the affected sections and measure again.
 
@@ -48,7 +53,7 @@ Answer: **if this is merged into `main` without review, what could go wrong?** C
 | Medium | Changes gameplay, UI, shared code or a dependency. Failure could break a feature, but a revert fixes it. |
 | High | Touches the engine, game loop, physics, save data, networking, accounts, payments, or build and release. Failure could stop the game, lose data, expose users or be hard to undo. |
 
-If torn between two levels, choose the higher. Missing tests on changed behavior raise the level. Name specific failures and who would notice them, what the reviewer should check, and how to undo the change. "Something might break" is not useful.
+The level decides whether a human looks at the change before players get it, so never lower it to get a merge through. If torn between two levels, choose the higher. Missing tests on changed behavior raise the level. Name specific failures and who would notice them, what the reviewer should check, and how to undo the change. "Something might break" is not useful.
 
 ### 4. Security
 
@@ -92,7 +97,7 @@ What the numbers can show depends on the machine. The benchmark detects a missin
 - Take both sides from the same run of the benchmark. Never compare with numbers from another machine or an earlier day.
 - On a laptop with two graphics cards, report both. The browser may use the slower one by default.
 - The benchmark sprays every stain in turn. If your change affects something it never shows, extend the scene in `bench/page.js`. Changes there apply to both sides.
-- If the change affects drawing (models, textures, shaders, lights, shadows, resolution) and there was no GPU, the main cost was not measured. Compare draw calls and triangles, say in the verdict that GPU time is missing, and ask for a run on a real GPU before merging.
+- If the change affects drawing (models, textures, shaders, lights, shadows, resolution) and there was no GPU, the main cost was not measured. Compare draw calls and triangles, and say in the verdict that GPU time is missing. Count that in the risk level: if the change could plausibly push the GPU over budget, it is high.
 - If the change loads much more data, such as models or textures, also compare memory use in the browser's developer tools.
 
 #### Judge
