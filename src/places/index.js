@@ -14,12 +14,15 @@
 //   build({ scene, boxes, solids })
 //                adds the scenery to `scene`. Pushes what the player bumps into to `boxes`
 //                as { minX, maxX, minZ, maxZ }, and what the tools can hit to `solids`.
-//   surroundings changes to the light and sky in world.js (optional)
+//   surroundings changes to the light, the sky and the city around it, all in world.js, such
+//                as `coast` for a place by the sea (optional)
 //   extraSpots   { wall, ground, litter }: more spots for random jobs, which also use the
 //                spots above (optional). Stain spots are { at, facing, size } and litter
 //                spots are [x, z, turn].
+import { harbor } from './harbor.js';
 import { homeStreet } from './homeStreet.js';
 
 export const PLACES = [
   homeStreet,
+  harbor,
 ];
