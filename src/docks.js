@@ -450,9 +450,12 @@ export class Docks {
 
   // Rails for the crane, sunk into the ground.
   rail({ x, z, length }) {
-    for (let at = 0; at < length; at += 5) {
-      this.parts.box(Math.min(5, length - at) - 0.01, 0.012, 0.09, x - length / 2 + at + 2.5, 0.005, z, 'metal', '#9aa0a4');
-      for (const side of [-1, 1]) this.parts.box(Math.min(5, length - at), 0.01, 0.05, x - length / 2 + at + 2.5, 0.004, z + side * 0.07, 'metal', '#2e3032');
+    const pieces = Math.ceil(length / 5);
+    const piece = length / pieces;
+    for (let i = 0; i < pieces; i++) {
+      const middle = x - length / 2 + (i + 0.5) * piece;
+      this.parts.box(piece - 0.01, 0.012, 0.09, middle, 0.005, z, 'metal', '#9aa0a4');
+      for (const side of [-1, 1]) this.parts.box(piece, 0.01, 0.05, middle, 0.004, z + side * 0.07, 'metal', '#2e3032');
     }
   }
 
