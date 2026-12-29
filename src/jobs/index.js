@@ -5,9 +5,12 @@
 //   id, name
 //   givesStars                    whether cleaning counts toward the place's stars
 //   isOpen(place, progress)       whether the place offers it yet
-//   createMess(place, progress)   returns { stains, litter }, in the same form as a place's
+//   createMess(place, progress)   returns { stains, litter }, in the same form as a place's.
+//                                 For a new mess every time, use randomMess.js.
 import { firstClean } from './firstClean.js';
+import { random } from './random.js';
 
 export const JOB_TYPES = [
   firstClean,
+  random,
 ];

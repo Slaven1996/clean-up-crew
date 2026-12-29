@@ -1,0 +1,39 @@
+.shop { max-height: calc(100vh - 120px); padding: 0 20px 20px; overflow: auto; background: var(--ink); }
+.shop h2 { margin: 8px 0 4px; font-size: 26px; line-height: 1.2; }
+.shop ul { margin-bottom: 14px; padding: 0; list-style: none; }
+.shop li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 9px 0;
+  border-top: 1px solid rgb(244 241 232 / 0.25);
+}
+.shop h3 { font-size: 22px; line-height: 1.2; }
+.shop li p { font-size: 18px; }
+
+.shop-money { position: sticky; top: 0; padding: 14px 0 8px; background: var(--ink); }
+.shop-money strong { font-size: 30px; font-variant-numeric: tabular-nums; }
+.shop-item::after { content: ': '; }
+.shop-item { color: #b9c2c9; }
+.shop-change { display: inline-block; color: var(--hivis); }
+.shop-needed { margin-left: 10px; padding: 1px 8px; background: var(--paper); color: var(--ink); font-size: 16px; }
+
+.shop-side { display: flex; flex-shrink: 0; align-items: center; gap: 16px; }
+.shop-steps { display: flex; gap: 4px; }
+.shop-steps i { width: 16px; height: 8px; background: #3a4854; }
+.shop-steps i.bought { background: var(--hivis); }
+
+.shop-buy {
+  width: 116px;
+  padding: 7px 0;
+  border: 0;
+  background: var(--hivis);
+  color: var(--ink);
+  font: 700 20px/1.2 'Barlow Condensed', sans-serif;
+  cursor: pointer;
+}
+.shop-buy:hover { background: #ffe169; }
+.shop-buy:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.shop-buy:disabled { background: #3a4854; color: var(--paper); cursor: default; }
+.shop .owned .shop-buy { background: none; }
