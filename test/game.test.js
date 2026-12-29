@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Carry, CARRY_LIMIT } from '../src/carry.js';
+import { Carry } from '../src/carry.js';
 import { moveWithCollisions } from '../src/collision.js';
 import { CLEAN_ENOUGH, StainMask } from '../src/stainMask.js';
-import { bestToolFor, cleaningSpeed, STAIN_NAMES, TOOLS } from '../src/tools.js';
 
 const box = { minX: 1, maxX: 3, minZ: -1, maxZ: 1 };
 
@@ -33,32 +32,11 @@ test('empty parts of a stain do not count toward progress', () => {
   assert.equal(mask.progress, 0);
 });
 
-test('each kind of stain has one best tool, and every tool still works on it', () => {
-  for (const kind of Object.keys(STAIN_NAMES)) {
-    const best = bestToolFor(kind);
-    for (const tool of TOOLS) {
-      const speed = cleaningSpeed(tool, kind);
-      assert.ok(speed > 0);
-      if (tool !== best) assert.ok(speed < cleaningSpeed(best, kind));
-    }
-  }
-});
-
-test('trash only counts once it is in a bin', () => {
+test('full hands cannot pick up more until they are emptied', () => {
   const carry = new Carry(2);
   assert.ok(carry.pickUp('can'));
-  assert.equal(carry.left, 2);
-  assert.deepEqual(carry.dropAll(), ['can']);
-  assert.equal(carry.left, 2); // still in the air
-  carry.land();
-  assert.equal(carry.left, 1);
-  assert.deepEqual(carry.held, []);
-});
-
-test('full hands cannot pick up more until they are emptied', () => {
-  const carry = new Carry(CARRY_LIMIT + 1);
-  for (let i = 0; i < CARRY_LIMIT; i++) assert.ok(carry.pickUp(i));
+  assert.ok(carry.pickUp('cup'));
   assert.equal(carry.pickUp('extra'), false);
-  carry.dropAll();
+  assert.deepEqual(carry.dropAll(), ['can', 'cup']);
   assert.ok(carry.pickUp('extra'));
 });

@@ -1,33 +1,11 @@
 import * as THREE from 'three';
 import { CLEAN_ENOUGH, StainMask } from './stainMask.js';
+import { PAINTERS } from './stainPainters/index.js';
 import { createStainTexture } from './stainTextures.js';
 
 const MASK_SIZE = 32;
 const LIFT = 0.03; // metres in front of the surface, so the two don't flicker
 const FADE_SECONDS = 0.4; // how long the last traces take to go once a stain is clean
-
-const UP = [0, 1, 0];
-const NORTH = [0, 0, -1];
-const SOUTH = [0, 0, 1];
-const EAST = [1, 0, 0];
-const WEST = [-1, 0, 0];
-
-// `at` is a point on a surface and `facing` is the direction that surface faces.
-// To add a stain, add a line.
-export const STAINS = [
-  { kind: 'grime', at: [-8.3, 1.7, -8], facing: SOUTH, size: 2.4 },
-  { kind: 'grime', at: [-5.5, 1.8, -11], facing: EAST, size: 2.8 },
-  { kind: 'grime', at: [6.4, 1.6, -8], facing: SOUTH, size: 2.4 },
-  { kind: 'grime', at: [-9.5, 1.7, 8], facing: NORTH, size: 2.4 },
-  { kind: 'grime', at: [5.5, 1.9, 11], facing: WEST, size: 2.8 },
-  { kind: 'dirt', at: [-8.5, 0, 1.8], facing: UP, size: 2.2 },
-  { kind: 'dirt', at: [9, 0, -5.8], facing: UP, size: 2 },
-  { kind: 'dirt', at: [0.5, 0, 9.5], facing: UP, size: 2.4 },
-  { kind: 'dirt', at: [14, 0, 2], facing: UP, size: 2.4 },
-  { kind: 'spill', at: [-1.5, 0, -1.8], facing: UP, size: 2.4 },
-  { kind: 'spill', at: [-1.2, 0, -11.2], facing: UP, size: 2.2 },
-  { kind: 'spill', at: [7.5, 0, 5.8], facing: UP, size: 2 },
-];
 
 // Full strength until the stain gets this thin.
 const SOLID_THICKNESS = 0.25;
@@ -54,7 +32,7 @@ const WEAR = `
   diffuseColor.a = 0.96 * smoothstep(0.0, ${SOLID_THICKNESS}, thickness) * smoothstep(0.0, 0.2, remaining);
 `;
 
-// Spills mirror the sky at a low angle, and the sun where it reaches them.
+// Wet stains mirror the sky at a low angle, and the sun where it reaches them.
 const WET = `
   #ifdef WET
     vec3 toEye = normalize(vViewPosition);
@@ -92,7 +70,7 @@ class Stain {
       depthWrite: false,
     });
     material.onBeforeCompile = addWear;
-    if (kind === 'spill') material.defines = { WET: '' };
+    if (PAINTERS[kind].wet) material.defines = { WET: '' };
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), material);
     const normal = new THREE.Vector3(...facing);
     this.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
@@ -111,10 +89,12 @@ class Stain {
     return { u: local.x / this.size + 0.5, v: local.y / this.size + 0.5 };
   }
 
+  // Returns true if this finished the stain.
   scrub({ u, v }, radius, amount) {
-    if (!this.mask.scrub(u, v, radius / this.size, amount)) return;
-    if (this.mask.progress >= CLEAN_ENOUGH) this.clean = true;
+    if (this.clean || !this.mask.scrub(u, v, radius / this.size, amount)) return false;
+    this.clean = this.mask.progress >= CLEAN_ENOUGH;
     this.upload();
+    return this.clean;
   }
 
   // Fades out the last traces of a clean stain.
@@ -141,8 +121,5 @@ class Stain {
   }
 }
 
-export function createStains(scene) {
-  const stains = STAINS.map((config, i) => new Stain(config, 100 + i));
-  for (const stain of stains) scene.add(stain.mesh);
-  return stains;
-}
+// `list` is a place's or a job's stains, as described in src/places/index.js.
+export const createStains = (list) => list.map((config, i) => new Stain(config, 100 + i));

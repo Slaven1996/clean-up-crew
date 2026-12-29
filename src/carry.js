@@ -1,19 +1,12 @@
-// The rules for trash, kept apart from the drawing so that they are easy to test.
-export const CARRY_LIMIT = 5;
-
+// The trash in the player's hands, kept apart from the drawing so that it is easy to test.
 export class Carry {
-  constructor(total) {
-    this.total = total;
-    this.reset();
-  }
-
-  reset() {
-    this.held = []; // in the player's hands
-    this.left = this.total; // not in a bin yet, including what is held
+  constructor(limit) {
+    this.limit = limit;
+    this.held = [];
   }
 
   get full() {
-    return this.held.length >= CARRY_LIMIT;
+    return this.held.length >= this.limit;
   }
 
   pickUp(item) {
@@ -22,12 +15,8 @@ export class Carry {
     return true;
   }
 
-  // Empties the player's hands. Each item counts once it lands, through `land`.
+  // Empties the player's hands and returns what was in them.
   dropAll() {
     return this.held.splice(0);
-  }
-
-  land() {
-    this.left--;
   }
 }

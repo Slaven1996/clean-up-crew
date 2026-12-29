@@ -1,6 +1,7 @@
-import { CARRY_LIMIT } from './carry.js';
-import { bestToolFor, STAIN_NAMES, TOOLS } from './tools.js';
 import { ABILITIES } from './abilities/index.js';
+import { STAIN_TYPES } from './config/stains.js';
+import { TOOLS } from './config/tools.js';
+import { bestToolFor, missingUpgrade } from './game/cleaning.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -42,25 +43,28 @@ export function createHud() {
       this.showPlaying(false);
     },
     setTool(tool) {
-      toolItems.forEach((item, i) => item.classList.toggle('active', TOOLS[i] === tool));
+      toolItems.forEach((item, i) => item.classList.toggle('active', TOOLS[i].id === tool.id));
     },
-    setProgress(left, total, trash) {
-      setText($('stains-left'), String(left));
-      setText($('stains-label'), left === 1 ? 'stain left' : 'stains left');
-      setText($('trash-left'), String(trash.left));
-      setText($('carrying'), `Carrying ${trash.held.length} of ${CARRY_LIMIT}`);
-      const all = total + trash.total;
-      $('progress-fill').style.width = `${((all - left - trash.left) / all) * 100}%`;
+    setProgress({ stainsLeft, stainsTotal, left, total }, carry) {
+      setText($('stains-left'), String(stainsLeft));
+      setText($('stains-label'), stainsLeft === 1 ? 'stain left' : 'stains left');
+      setText($('trash-left'), String(left.trash));
+      setText($('carrying'), `Carrying ${carry.held.length} of ${carry.limit}`);
+      const all = stainsTotal + total.trash;
+      $('progress-fill').style.width = `${((all - stainsLeft - left.trash) / all) * 100}%`;
     },
     setPrompt(text) {
       setText($('prompt'), text);
     },
-    setTarget(stain, tool) {
+    setTarget(stain, tool, progress) {
       if (!stain) return setText($('target'), '');
+      const { name } = STAIN_TYPES[stain.kind];
+      const missing = missingUpgrade(stain.kind, progress);
+      if (missing) return setText($('target'), `${name}: needs ${missing.name.toLowerCase()}`);
       const percent = Math.floor(stain.mask.progress * 100);
       const best = bestToolFor(stain.kind);
-      const hint = best === tool ? '' : `, faster with the ${best.name.toLowerCase()} (${TOOLS.indexOf(best) + 1})`;
-      setText($('target'), `${STAIN_NAMES[stain.kind]}: ${percent}% clean${hint}`);
+      const hint = best.id === tool.id ? '' : `, ${STAIN_TYPES[stain.kind].needs ? 'only' : 'faster'} with the ${best.name.toLowerCase()} (${TOOLS.indexOf(best) + 1})`;
+      setText($('target'), `${name}: ${percent}% clean${hint}`);
     },
   };
 }

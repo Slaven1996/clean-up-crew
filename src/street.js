@@ -26,7 +26,7 @@ function distanceToBoxes(x, z, boxes) {
 
 // A flat strip of ground whose corners carry soft shading: darker beside walls, plus
 // whatever `tone` adds. This also hides that the texture repeats.
-function groundGeometry(width, minZ, maxZ, boxes, tone) {
+export function groundGeometry(width, minZ, maxZ, boxes, tone) {
   const depth = maxZ - minZ;
   const geometry = new THREE.PlaneGeometry(width, depth, width / GRID, depth / GRID)
     .rotateX(-Math.PI / 2).translate(0, 0, (minZ + maxZ) / 2);
@@ -84,7 +84,7 @@ function createDecals(length) {
 
 // Collects the parts of the props. Every part uses one quarter of the props texture,
 // tinted with a color, and is darker near the ground.
-class Parts {
+export class Parts {
   constructor() {
     this.list = [];
     this.random = createRandom(9);
@@ -165,7 +165,7 @@ function addWallTrim(parts, halfWidth, halfDepth) {
   }
 }
 
-function addLamp(parts, x, z) {
+export function addLamp(parts, x, z) {
   const metal = '#596168';
   const toRoad = -Math.sign(z);
   const tube = (top, bottom, height, y) =>
@@ -191,7 +191,7 @@ function addLamp(parts, x, z) {
   parts.box(0.2, 0.03, 0.44, x, 4.81, z + toRoad * 1.22, 'metal', lens);
 }
 
-function addCrate(parts, x, z, size, tint) {
+export function addCrate(parts, x, z, size, tint) {
   const half = size / 2;
   const board = 0.03;
   parts.box(size - board * 2, size - board, size - board * 2, x, half - board / 2, z, 'wood', '#4a3a28');
@@ -214,7 +214,7 @@ function addCrate(parts, x, z, size, tint) {
   }
 }
 
-function wallGeometry(length, turned) {
+export function wallGeometry(length, turned) {
   const geometry = new THREE.BoxGeometry(length, WALL_HEIGHT, 0.5);
   const { uv, normal } = geometry.attributes;
   for (let i = 0; i < uv.count; i++) {

@@ -2,18 +2,11 @@
 // the stain is, not how see-through: stains.js wears the thin parts away first.
 import * as THREE from 'three';
 import { createRandom } from './random.js';
+import { PAINTERS } from './stainPainters/index.js';
+import { clamp, mix, smoothstep } from './stainPainters/paint.js';
 
 const SIZE = 384; // a multiple of the mask size in stains.js
 const NOISE_SIZE = 512; // must be a power of two
-const NOTHING = [0, [0, 0, 0]];
-
-const clamp = (value) => Math.min(1, Math.max(0, value));
-const mix = (a, b, t) => a + (b - a) * t;
-const smoothstep = (from, to, value) => {
-  const t = clamp((value - from) / (to - from));
-  return t * t * (3 - 2 * t);
-};
-const mixColor = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 
 // One tile of cloudy noise from 0 to 1, shared by all stains.
 function createNoise() {
@@ -62,107 +55,6 @@ function createSampler(random) {
   };
 }
 
-// Each painter returns a function that gives [thickness, color] at a point. u runs
-// right and v runs up, both from 0 to 1. `light` is where the light comes from and
-// `relief` is how strongly bumps catch it. `gloss` adds bright glints to wet edges.
-const painters = {
-  // Soot and algae that rain has washed down the wall.
-  grime: {
-    light: [0, 1],
-    relief: 1.2,
-    create(random, sample) {
-      return (u, v) => {
-        const grain = sample(2, u, v, 3);
-        const wobble = sample(0, u, v) - 0.5;
-        const patch = 1 - Math.hypot((u - 0.48 + wobble * 0.3) / 0.36, (v - 0.7 + wobble * 0.2) / 0.24);
-
-        // Every column of the wall has its own run, with its own strength and length.
-        const column = u + (sample(1, u, v) - 0.5) * 0.015;
-        const length = 0.25 + 0.6 * sample(3, column, 0.3, 2);
-        const along = (0.74 - v) / length;
-        const sides = smoothstep(0, 0.14, u - 0.16) * smoothstep(0, 0.14, 0.8 - u);
-        const run = along > 0 && along < 1
-          ? smoothstep(0.25, 0.7, sample(1, column, 0.7, 4)) * (1 - along) ** 0.8 * smoothstep(0, 0.2, along) * sides
-          : 0;
-
-        if (patch < -0.1 && run === 0) return NOTHING;
-        const body = smoothstep(-0.1, 0.9, patch);
-        const thickness = Math.max(body * 0.75, run * 0.9, (body + run) * 0.6) * (0.25 + grain * 1.05);
-        const algae = smoothstep(0.45, 0.85, sample(3, u, v, 2)) * 0.45;
-        const soot = mixColor([62, 54, 38], [24, 23, 18], clamp(thickness * 1.3));
-        return [thickness, mixColor(soot, [56, 62, 32], algae)];
-      };
-    },
-  },
-  // Dry soil, thick in the middle and dusty at the edges, with stones and leaves.
-  dirt: {
-    light: [-0.7, -0.7],
-    relief: 5,
-    create(random, sample) {
-      return (u, v) => {
-        const lumps = sample(1, u, v, 2);
-        const crumbs = sample(2, u, v, 4);
-        const edge = 1 - Math.hypot(u - 0.5, v - 0.5) / 0.46 + (sample(0, u, v) - 0.5) * 0.85;
-        const heap = smoothstep(0, 0.75, edge);
-        const loose = smoothstep(0.62, 0.78, crumbs) * smoothstep(-0.25, 0.2, edge) * 0.6;
-        const thickness = Math.max(heap * (0.3 + lumps * 0.45 + crumbs * 0.45), loose);
-        const soil = mixColor([68, 43, 23], [139, 98, 57], clamp(lumps * 0.5 + crumbs * 0.7 - 0.1));
-        return [thickness, soil];
-      };
-    },
-    details(random, stamp) {
-      const place = (spread) => {
-        const angle = random() * Math.PI * 2;
-        const d = Math.sqrt(random()) * spread;
-        return [0.5 + Math.cos(angle) * d, 0.5 + Math.sin(angle) * d];
-      };
-      for (let i = 0; i < 70; i++) {
-        const tone = 0.75 + random() * 0.5;
-        const radius = 0.004 + random() ** 3 * 0.016;
-        const color = random() < 0.5 ? [120, 108, 92] : [104, 74, 46];
-        stamp.stone(place(0.4), radius, random() * Math.PI, color.map((c) => c * tone));
-      }
-      const leaves = [[150, 92, 32], [122, 62, 26], [116, 112, 44], [168, 122, 48]];
-      for (let i = 0; i < 9; i++) {
-        stamp.leaf(place(0.34), 0.035 + random() * 0.025, random() * Math.PI * 2, leaves[i % leaves.length]);
-      }
-    },
-  },
-  // A sticky green puddle with a thick rim and splashes around it.
-  spill: {
-    light: [-0.7, -0.7],
-    relief: 1.6,
-    gloss: 120,
-    create(random, sample) {
-      const drops = [[0.48, 0.5, 0.21], [0.66, 0.61, 0.12], [0.32, 0.35, 0.115], [0.36, 0.63, 0.09]];
-      for (let i = 0; i < 26; i++) {
-        const angle = random() * Math.PI * 2;
-        const d = 0.31 + random() * 0.14;
-        drops.push([0.5 + Math.cos(angle) * d, 0.5 + Math.sin(angle) * d, 0.004 + random() ** 2 * 0.02]);
-      }
-      return (u, v) => {
-        if (Math.hypot(u - 0.5, v - 0.5) > 0.49) return NOTHING;
-        const x = u + (sample(0, u, v) - 0.5) * 0.1;
-        const y = v + (sample(1, u, v) - 0.5) * 0.1;
-        let field = 0; // 1 on the shoreline; nearby drops run together
-        for (const [cx, cy, r] of drops) {
-          const small = r < 0.05; // surface tension keeps small drops round
-          field += (r * r) / (((small ? u : x) - cx) ** 2 + ((small ? v : y) - cy) ** 2 + 1e-6);
-          if (field > 2.4) break; // deep inside, where nothing changes any more
-        }
-        if (field < 0.93) return NOTHING;
-        const inside = smoothstep(0.93, 1.12, field);
-        const rim = inside * (1 - smoothstep(1.1, 1.7, field));
-        const swirl = sample(2, u, v);
-        const thickness = inside * (0.42 + swirl * 0.4 + rim * 0.3);
-        const color = mixColor([128, 186, 26], [44, 98, 10], clamp(swirl * 0.9 + rim * 0.6));
-        const shine = smoothstep(0.6, 0.68, sample(3, u, v)) * smoothstep(1.6, 2.4, field) * 0.4;
-        return [thickness, mixColor(color, [214, 236, 200], shine)];
-      };
-    },
-  },
-};
-
 // Puts small solid things on top of a stain, each with a shadow on its far side.
 function createStamps(thickness, colors, [lightX, lightY]) {
   function stamp([cu, cv], radius, angle, shade) {
@@ -203,7 +95,7 @@ function createStamps(thickness, colors, [lightX, lightY]) {
 }
 
 export function createStainTexture(kind, seed) {
-  const { light, relief, gloss = 0, create, details } = painters[kind];
+  const { light, relief, gloss = 0, create, details } = PAINTERS[kind];
   const random = createRandom(seed);
   const paint = create(random, createSampler(random));
   const thickness = new Float32Array(SIZE * SIZE);

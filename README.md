@@ -27,7 +27,7 @@ npm run dev
 
 ## Where things are
 
-The game is in `src/`, starting at `src/main.js`, with one file for each part of the game, named after what it holds. Things the player can do, such as jumping, are in `src/abilities/`. What the player sees and hears that doesn't change the game, such as birds, is in `src/effects/`. The performance benchmark is in `bench/`. The sound files are in `src/sounds/`, and [every sound is credited](SOUND_CREDITS.md).
+The game is in `src/`, starting at `src/main.js`, with one file for each part of the game, named after what it holds. Prices, payments and other settings are in `src/config/`. [Change or add things](docs/extending.md) says what to edit for a new place, stain, upgrade or job. Things the player can do, such as jumping, are in `src/abilities/`. What the player sees and hears that doesn't change the game, such as birds, is in `src/effects/`. The performance benchmark is in `bench/`. The sound files are in `src/sounds/`, and [every sound is credited](SOUND_CREDITS.md).
 
 ## Deployment
 
