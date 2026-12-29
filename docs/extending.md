@@ -6,7 +6,7 @@ Prices, payments and rules are plain settings in `src/config/`. Most changes are
 | --- | --- |
 | Pay more or less for cleaning | `src/config/pay.js` |
 | Pay something else for one kind of stain | Its `pays` in `src/config/stains.js` |
-| Change a price, or add an upgrade or another step | `src/config/upgrades.js` |
+| Change a price, or add an upgrade or another step | `src/config/upgrades.js`. The shop shows it by itself |
 | Change how wide, far or fast a tool cleans | `src/config/tools.js` |
 | Change when a place opens | `starsToOpen` in its file in `src/places/` |
 | Add a kind of stain | An entry in `src/config/stains.js`, and its look in `src/stainPainters/` |
