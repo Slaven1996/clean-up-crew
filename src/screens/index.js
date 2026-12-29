@@ -1,3 +1,5 @@
+import { createMap } from './map.js';
+
 // Screens the player can open while the game is paused, such as a shop. To add one, create
 // a file for it in this folder and list it here. The pause screen shows a button for each.
 //
@@ -12,4 +14,5 @@ import { createShop } from './shop.js';
 
 export const SCREENS = [
   createShop,
+  createMap,
 ];

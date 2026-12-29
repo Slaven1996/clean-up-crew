@@ -8,6 +8,7 @@ import { bestToolFor, cleaningSpeed } from './game/cleaning.js';
 import { Game } from './game/game.js';
 import { Handheld } from './handheld.js';
 import { createHud } from './hud.js';
+import { overlayFor } from './messages.js';
 import { Player } from './player.js';
 import { mountScreens } from './screens/mount.js';
 import { HeldBag } from './trash.js';
@@ -48,13 +49,18 @@ const CENTER = new THREE.Vector2(0, 0);
 
 let toolIndex = 0;
 let using = false;
-let seconds = 0;
 
 const playing = () => player.controls.isLocked;
 const currentTool = () => game.kit.tools[toolIndex];
 
 function play() {
   player.controls.lock();
+}
+
+// The start, pause or end screen, whichever fits the job as it is now.
+function showOverlay() {
+  hud.showOverlay(overlayFor(game));
+  screens.refresh();
 }
 
 function selectTool(index) {
@@ -65,10 +71,10 @@ function selectTool(index) {
 
 events.on('job-started', () => {
   using = false;
-  seconds = 0;
   renderer.shadowMap.needsUpdate = true;
   selectTool(0);
   hud.setProgress(game.job, world.trash.carry);
+  if (!playing()) showOverlay();
 });
 events.on('job-finished', () => {
   using = false;
@@ -120,7 +126,6 @@ function frame(now) {
   const state = { playing: playing(), tool: null, hit: undefined };
   if (playing() && !game.job.finished) {
     if (using) state.tool = currentTool();
-    seconds += dt;
     player.update(dt);
     camera.updateMatrixWorld();
     world.trash.update(dt);
@@ -139,11 +144,6 @@ function frame(now) {
   }
 }
 
-function formatTime(total) {
-  const minutes = Math.floor(total / 60);
-  return `${minutes}:${String(Math.floor(total % 60)).padStart(2, '0')}`;
-}
-
 document.getElementById('play').addEventListener('click', () => {
   if (game.job.finished) game.start(game.job.place, game.job.type);
   play();
@@ -152,13 +152,7 @@ player.controls.addEventListener('lock', () => hud.showPlaying(true));
 player.controls.addEventListener('unlock', () => {
   using = false;
   player.keys.clear();
-  const { finished, stainsLeft, stainsTotal, left, total } = game.job;
-  hud.showOverlay(
-    finished
-      ? { title: 'Level complete', text: `All ${stainsTotal} stains cleaned and ${total.trash} pieces of trash binned in ${formatTime(seconds)}.`, button: 'Play again' }
-      : { title: 'Paused', text: `${stainsLeft} of ${stainsTotal} stains and ${left.trash} of ${total.trash} pieces of trash left.`, button: 'Keep cleaning', controls: true },
-  );
-  screens.refresh();
+  showOverlay();
 });
 addEventListener('mousedown', (event) => {
   if (event.button === 0 && playing()) using = true;
@@ -177,12 +171,6 @@ addEventListener('resize', resize);
 
 resize();
 game.start(game.startPlace());
-hud.showOverlay({
-  title: 'Clean-up crew',
-  text: `This block has ${game.job.stainsTotal} stains and ${game.job.total.trash} pieces of trash. Get rid of all of them.`,
-  button: 'Start cleaning',
-  controls: true,
-});
 // Prepares every tool and the trash bag now, so that showing one never causes a stutter.
 renderer.compile(handheld.scene, handheld.camera);
 renderer.setAnimationLoop(frame);
