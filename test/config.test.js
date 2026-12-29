@@ -6,7 +6,7 @@ import { PAY } from '../src/config/pay.js';
 import { RANKS } from '../src/config/ranks.js';
 import { STAIN_TYPES } from '../src/config/stains.js';
 import { STARS } from '../src/config/stars.js';
-import { BAG, TOOLS } from '../src/config/tools.js';
+import { BAG, STATS, TOOLS } from '../src/config/tools.js';
 import { UPGRADES } from '../src/config/upgrades.js';
 import { payFor } from '../src/game/cleaning.js';
 import { JOB_TYPES } from '../src/jobs/index.js';
@@ -49,6 +49,7 @@ test('every upgrade has prices and changes a number that its item has', () => {
       assert.ok(price > 0, id);
       if (changes) assert.ok(typeof item[changes] === 'number' && value > 0, `${id} changes ${changes}`);
     }
+    if (changes) assert.ok(STATS[changes], `${id}: the shop can't write ${changes}. Add it to STATS in tools.js`);
   }
 });
 

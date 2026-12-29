@@ -1,0 +1,26 @@
+#money {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--hivis);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pop-up {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--hivis);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-text-stroke: 8px var(--ink);
+  paint-order: stroke fill;
+  will-change: transform, opacity;
+}

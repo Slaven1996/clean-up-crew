@@ -13,3 +13,12 @@ export const BAG = { id: 'bag', name: 'Trash bag', limit: 5 }; // pieces of tras
 
 // Every tool cleans every ordinary stain, but this much slower on one it isn't made for.
 export const OFF_JOB_SPEED = 0.25;
+
+// How the shop writes each number that an upgrade can change. A radius reads better as the
+// width of the whole path.
+export const STATS = {
+  range: (metres) => `${metres} m`,
+  radius: (metres) => `${Math.round(metres * 200)} cm`,
+  speed: (amount) => `speed ${amount}`,
+  limit: (pieces) => `${pieces} pieces`,
+};
