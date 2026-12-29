@@ -36,6 +36,8 @@ export const homeStreet = {
     { kind: 'spill', at: [-1.5, 0, -1.8], facing: UP, size: 2.4 },
     { kind: 'spill', at: [-1.2, 0, -11.2], facing: UP, size: 2.2 },
     { kind: 'spill', at: [7.5, 0, 5.8], facing: UP, size: 2 },
+    { kind: 'grease', at: [3, 1.6, -11], facing: WEST, size: 2.2 },
+    { kind: 'grease', at: [-3, 1.6, 11], facing: EAST, size: 2.2 },
   ],
 
   litter: [
