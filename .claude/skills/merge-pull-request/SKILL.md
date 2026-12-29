@@ -1,13 +1,16 @@
 ---
 name: merge-pull-request
-description: Use when the user asks to merge a Clean up crew pull request, or to fix its merge conflicts. Fixes the conflicts, separates the code that caused them so they do not come back, then merges.
+description: Use right after opening a low or medium risk Clean up crew pull request, and when the user asks to merge one or to fix its merge conflicts. Fixes the conflicts, separates the code that caused them so they do not come back, then merges.
 ---
 
 # Merge a pull request
 
 A conflict is a sign that two features share lines they did not need to share. Fixing only the conflict means fixing it again on the next pull request. So: fix it, remove its cause, check the game, then merge.
 
-Being asked to use this skill on a pull request is approval to merge that one, and no other. Every merge to `main` publishes the game.
+Every merge to `main` publishes the game. You may merge a pull request in two cases, and no other:
+
+- **The user asked you to merge it.** That covers that one pull request, at any risk level.
+- **You opened it with the game-pull-request skill and its risk is low or medium.** Slaven approved these in advance, so do not ask. High risk always waits for Slaven.
 
 ## 1. Look before changing anything
 
@@ -75,7 +78,8 @@ Merge only when all of these are true. Otherwise stop and tell the user what is 
 - GitHub reports no conflicts, and the checks passed on the latest commit.
 - `main` has not moved since you tested. If it has, merge it in and check again.
 - No review comment is unanswered, and nobody has asked for the merge to wait.
-- No performance number is over budget or clearly slower, as the **game-pull-request** skill defines it. If the skill calls for a real GPU run and there was none, ask the user first.
+- The risk level still fits the final diff, including any conflict fixes and refactoring. If it is now high and the user did not ask for this merge, leave it for them.
+- No performance number is over budget or clearly slower, as the **game-pull-request** skill defines it. A missing GPU measurement alone does not stop a low or medium risk merge, but say in the report that it is missing.
 
 Then:
 
@@ -87,4 +91,4 @@ When there are several pull requests to merge, do them one at a time and start a
 
 ## Report
 
-Tell the user, in a few sentences: whether it is merged and live, what conflicted, what was separated or why it was unavoidable, and which open pull requests need an update.
+Tell the user, in a few sentences: whether it is merged and live, its risk level, what conflicted, what was separated or why it was unavoidable, and which open pull requests need an update.
