@@ -19,7 +19,9 @@
 //                spots above (optional). Stain spots are { at, facing, size } and litter
 //                spots are [x, z, turn].
 import { homeStreet } from './homeStreet.js';
+import { marketSquare } from './marketSquare.js';
 
 export const PLACES = [
   homeStreet,
+  marketSquare,
 ];
