@@ -20,8 +20,10 @@
 //                spots are [x, z, turn].
 import { backAlley } from './backAlley.js';
 import { homeStreet } from './homeStreet.js';
+import { marketSquare } from './marketSquare.js';
 
 export const PLACES = [
   homeStreet,
   backAlley,
+  marketSquare,
 ];
