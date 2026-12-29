@@ -1,3 +1,4 @@
+import { createCompany } from './company.js';
 import { createMap } from './map.js';
 
 // Screens the player can open while the game is paused, such as a shop. To add one, create
@@ -15,4 +16,5 @@ import { createShop } from './shop.js';
 export const SCREENS = [
   createShop,
   createMap,
+  createCompany,
 ];
