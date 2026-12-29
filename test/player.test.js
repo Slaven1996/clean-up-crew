@@ -7,11 +7,15 @@ const page = new EventTarget();
 globalThis.addEventListener = page.addEventListener.bind(page);
 const { Player } = await import('../src/player.js');
 
+const SPAWN = { x: 0, z: 0, lookAt: [1, 1.7, 0] };
+
 const press = (type, code) => page.dispatchEvent(Object.assign(new Event(type), { code }));
 
 function createPlayer() {
   const element = Object.assign(new EventTarget(), { ownerDocument: new EventTarget(), style: {} });
-  return new Player(new THREE.PerspectiveCamera(), element, []);
+  const player = new Player(new THREE.PerspectiveCamera(), element);
+  player.respawn(SPAWN);
+  return player;
 }
 
 function play(player, seconds) {
@@ -48,7 +52,7 @@ test('restarting the level stands the player up', () => {
   const standing = player.camera.position.y;
   press('keydown', 'KeyC');
   play(player, 1);
-  player.respawn();
+  player.respawn(SPAWN);
   assert.equal(player.camera.position.y, standing);
 });
 

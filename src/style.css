@@ -75,13 +75,14 @@ body {
 #overlay {
   position: fixed;
   inset: 0;
-  display: grid;
+  display: flex;
   align-items: center;
+  gap: clamp(24px, 6vw, 96px);
   padding: 24px clamp(24px, 8vw, 120px);
   overflow: auto;
   background: rgb(20 32 43 / 0.72);
 }
-#overlay main { max-width: 460px; }
+#overlay main { flex: 0 1 460px; margin: auto 0; }
 #overlay h1 { font-size: clamp(52px, 9vw, 88px); font-weight: 700; line-height: 0.95; }
 #overlay-text { margin: 16px 0 24px; font-size: 22px; }
 
@@ -99,3 +100,16 @@ body {
 }
 #play:hover { background: #ffe169; }
 #play:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+#screens { flex: 1; align-self: stretch; max-width: 820px; }
+.screen-buttons { display: flex; gap: 4px; margin-bottom: 20px; }
+.screen-buttons button {
+  padding: 8px 18px;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+}
+.screen-buttons button.active { background: var(--hivis); color: var(--ink); }
+.screen-buttons button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

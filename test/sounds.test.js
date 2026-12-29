@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { SOUNDS } from '../src/sounds.js';
-import { TOOLS } from '../src/tools.js';
+import { TOOLS } from '../src/config/tools.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const files = readdirSync(new URL('../src/sounds/', import.meta.url)).sort();

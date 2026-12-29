@@ -2,73 +2,82 @@ import '@fontsource/barlow-condensed/500.css';
 import '@fontsource/barlow-condensed/700.css';
 import './style.css';
 import * as THREE from 'three';
+import { UPGRADES } from './config/upgrades.js';
 import { EFFECTS } from './effects/index.js';
+import { bestToolFor, cleaningSpeed } from './game/cleaning.js';
+import { Game } from './game/game.js';
 import { Handheld } from './handheld.js';
 import { createHud } from './hud.js';
 import { Player } from './player.js';
-import { createStains } from './stains.js';
-import { cleaningSpeed, TOOLS } from './tools.js';
-import { HeldBag, Trash } from './trash.js';
-import { createWorld } from './world.js';
+import { mountScreens } from './screens/mount.js';
+import { HeldBag } from './trash.js';
+import { World } from './world.js';
+
+// Reading localStorage throws when the browser blocks it.
+function browserStorage() {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.autoClear = false;
 renderer.shadowMap.enabled = true;
-// The shadows are drawn once, and again only when a piece of trash is picked up.
+// The shadows are drawn once, and again only when a job starts or trash is picked up.
 renderer.shadowMap.autoUpdate = false;
-renderer.shadowMap.needsUpdate = true;
 
-const { scene, boxes, solids } = createWorld();
+const world = new World();
+const { scene, outdoors } = world;
 const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 400);
-const stains = createStains(scene);
-const trash = new Trash({ scene, boxes, solids });
-const player = new Player(camera, canvas, boxes);
+const player = new Player(camera, canvas);
+const game = new Game({ world, player, storage: browserStorage() });
+const { events, progress } = game;
 const handheld = new Handheld();
-const heldBag = new HeldBag(handheld.hands, trash.materials);
-const effects = EFFECTS.map((create) => create({ scene, renderer, camera, handheld }));
+const heldBag = new HeldBag(handheld.hands);
+const effects = EFFECTS.map((create) =>
+  create({ scene, outdoors, renderer, camera, handheld, events, progress }));
 const hud = createHud();
+const screens = mountScreens(document.getElementById('screens'), { game, play });
 
 const raycaster = new THREE.Raycaster();
 const CENTER = new THREE.Vector2(0, 0);
 
-let tool = TOOLS[0];
+let toolIndex = 0;
 let using = false;
-let won = false;
 let seconds = 0;
 
 const playing = () => player.controls.isLocked;
-const stainsLeft = () => stains.filter((stain) => !stain.clean).length;
+const currentTool = () => game.kit.tools[toolIndex];
 
-function showProgress() {
-  hud.setProgress(stainsLeft(), stains.length, trash.carry);
+function play() {
+  player.controls.lock();
 }
 
-function selectTool(next) {
-  tool = next;
-  handheld.select(tool.id);
-  hud.setTool(tool);
+function selectTool(index) {
+  toolIndex = index;
+  handheld.select(currentTool().id);
+  hud.setTool(currentTool());
 }
 
-function win() {
-  won = true;
+events.on('job-started', () => {
+  using = false;
+  seconds = 0;
+  renderer.shadowMap.needsUpdate = true;
+  selectTool(0);
+  hud.setProgress(game.job, world.trash.carry);
+});
+events.on('job-finished', () => {
   using = false;
   player.controls.unlock();
-}
-
-function restart() {
-  won = false;
-  seconds = 0;
-  for (const stain of stains) stain.reset();
-  trash.reset();
-  renderer.shadowMap.needsUpdate = true;
-  player.respawn();
-  selectTool(TOOLS[0]);
-  showProgress();
-}
+});
 
 function clean(dt) {
+  const tool = currentTool();
+  const { stains, solids, trash } = world;
   raycaster.setFromCamera(CENTER, camera);
   raycaster.far = tool.range;
   const hit = raycaster.intersectObjects(solids, false)[0];
@@ -79,16 +88,20 @@ function clean(dt) {
       if (stain.clean) continue;
       const spot = stain.locate(hit.point, tool.radius);
       if (!spot) continue;
-      if (using) stain.scrub(spot, tool.radius, cleaningSpeed(tool, stain.kind) * dt);
+      if (using) {
+        const amount = cleaningSpeed(tool, stain.kind, progress) * dt;
+        if (amount && stain.scrub(spot, tool.radius, amount)) {
+          game.job.stainCleaned(stain.kind, stain.mesh.position);
+        }
+      }
       if (!stain.clean) target ??= stain;
     }
   }
 
   trash.aim(raycaster.ray, hit);
-  hud.setTarget(target, tool);
+  hud.setTarget(target, tool, progress);
   hud.setPrompt(trash.prompt);
-  showProgress();
-  if (stainsLeft() === 0 && trash.carry.left === 0) win();
+  hud.setProgress(game.job, trash.carry);
   return hit;
 }
 
@@ -105,17 +118,17 @@ function frame(now) {
   timer.update(now);
   const dt = Math.min(timer.getDelta(), 0.05); // no huge steps after a stall
   const state = { playing: playing(), tool: null, hit: undefined };
-  if (playing() && !won) {
-    if (using) state.tool = tool;
+  if (playing() && !game.job.finished) {
+    if (using) state.tool = currentTool();
     seconds += dt;
     player.update(dt);
     camera.updateMatrixWorld();
-    trash.update(dt);
+    world.trash.update(dt);
     state.hit = clean(dt);
     handheld.update(dt, { using, walking: player.walking });
-    heldBag.update(dt, trash.carry.held.length);
+    heldBag.update(dt, world.trash.carry);
   }
-  for (const stain of stains) stain.update(dt);
+  for (const stain of world.stains) stain.update(dt);
   for (const effect of effects) effect.update(dt, state);
 
   renderer.clear();
@@ -132,18 +145,20 @@ function formatTime(total) {
 }
 
 document.getElementById('play').addEventListener('click', () => {
-  if (won) restart();
-  player.controls.lock();
+  if (game.job.finished) game.start(game.job.place, game.job.type);
+  play();
 });
 player.controls.addEventListener('lock', () => hud.showPlaying(true));
 player.controls.addEventListener('unlock', () => {
   using = false;
   player.keys.clear();
+  const { finished, stainsLeft, stainsTotal, left, total } = game.job;
   hud.showOverlay(
-    won
-      ? { title: 'Level complete', text: `All ${stains.length} stains cleaned and ${trash.carry.total} pieces of trash binned in ${formatTime(seconds)}.`, button: 'Play again' }
-      : { title: 'Paused', text: `${stainsLeft()} of ${stains.length} stains and ${trash.carry.left} of ${trash.carry.total} pieces of trash left.`, button: 'Keep cleaning', controls: true },
+    finished
+      ? { title: 'Level complete', text: `All ${stainsTotal} stains cleaned and ${total.trash} pieces of trash binned in ${formatTime(seconds)}.`, button: 'Play again' }
+      : { title: 'Paused', text: `${stainsLeft} of ${stainsTotal} stains and ${left.trash} of ${total.trash} pieces of trash left.`, button: 'Keep cleaning', controls: true },
   );
+  screens.refresh();
 });
 addEventListener('mousedown', (event) => {
   if (event.button === 0 && playing()) using = true;
@@ -152,20 +167,19 @@ addEventListener('mouseup', (event) => {
   if (event.button === 0) using = false;
 });
 addEventListener('keydown', (event) => {
-  const match = playing() && event.code.match(/^(?:Digit|Numpad)([1-3])$/);
-  if (match) selectTool(TOOLS[match[1] - 1]);
-  if (event.code === 'KeyE' && !event.repeat && playing() && trash.use(camera)) {
+  const key = playing() && event.code.match(/^(?:Digit|Numpad)([1-9])$/);
+  if (key && game.kit.tools[key[1] - 1]) selectTool(key[1] - 1);
+  if (event.code === 'KeyE' && !event.repeat && playing() && world.trash.use(camera)) {
     renderer.shadowMap.needsUpdate = true;
   }
 });
 addEventListener('resize', resize);
 
 resize();
-selectTool(tool);
-showProgress();
+game.start(game.startPlace());
 hud.showOverlay({
   title: 'Clean-up crew',
-  text: `This block has ${stains.length} stains and ${trash.carry.total} pieces of trash. Get rid of all of them.`,
+  text: `This block has ${game.job.stainsTotal} stains and ${game.job.total.trash} pieces of trash. Get rid of all of them.`,
   button: 'Start cleaning',
   controls: true,
 });
@@ -173,5 +187,27 @@ hud.showOverlay({
 renderer.compile(handheld.scene, handheld.camera);
 renderer.setAnimationLoop(frame);
 
-// Lets a browser test place the player. Left out of the released build.
-if (import.meta.env.DEV) window.game = { camera, player, stains, trash, effects, solids, renderer };
+// Lets a browser test and the benchmark place the player and skip ahead. Left out of the
+// released build.
+if (import.meta.env.DEV) {
+  window.game = {
+    game, camera, player, effects, renderer, progress,
+    get stains() { return world.stains; },
+    get trash() { return world.trash; },
+    get solids() { return world.solids; },
+    toolKey: (kind) => `Digit${game.kit.tools.findIndex(({ id }) => id === bestToolFor(kind).id) + 1}`,
+    // Goes to a place by its id, open or not. Returns false if there is no such place.
+    goTo(placeId) {
+      const place = game.places.find(({ id }) => id === placeId);
+      if (place) game.start(place);
+      return Boolean(place);
+    },
+    // Only what the tough stains need, because the others change how fast cleaning goes.
+    buyStainUpgrades() {
+      for (const upgrade of UPGRADES.filter(({ changes }) => !changes)) {
+        progress.earn(upgrade.steps[0].price);
+        progress.buy(upgrade);
+      }
+    },
+  };
+}

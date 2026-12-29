@@ -16,13 +16,14 @@ It prints a Markdown table to paste into a pull request, and saves the numbers i
 | `--before=<commit>` | Also builds and measures that commit, taking turns with the current code. Works with commits older than the benchmark. |
 | `--runs=<number>` | Runs for each side. The table shows the median. Default: 3 |
 | `--gpu=default`, `high` or `none` | Measure on one GPU only. `high` asks Chrome for the faster GPU in a laptop with two, and `none` turns the GPU off. By default it measures `default` and `high`. |
+| `--place=<id>` | Measure another place, by its `id` in `src/places/`. A commit without that place is measured in its first place. |
 | `--headless` | Don't open a window. This is the default on Linux without a display. |
 
 Set the `CHROME_PATH` environment variable if Chrome or Chromium is not in its usual place.
 
 ## What it measures
 
-The camera visits all 12 stains and cleans each one for half a second with the tool made for it, always from the same places. The first baseline below used only the pressure washer.
+The camera visits every stain in the first place and cleans each one for half a second with the tool made for it, always from the same places. It buys the upgrades that tough stains need first. The first baseline below used only the pressure washer.
 
 | Number | Meaning |
 | --- | --- |

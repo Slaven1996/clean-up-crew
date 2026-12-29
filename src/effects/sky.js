@@ -284,7 +284,7 @@ export class FlyBy {
 
 const TOWN_CENTER = new THREE.Vector3();
 
-export function createSky({ scene, renderer, camera }) {
+export function createSky({ scene, outdoors, renderer, camera }) {
   const dome = createDome(drawClouds(renderer, scene.fog.color));
   const { flock, time } = createFlock();
   const plane = new THREE.Mesh(
@@ -293,7 +293,7 @@ export function createSky({ scene, renderer, camera }) {
     drawAtFarPlane(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true }), '0.999999'),
   );
   plane.frustumCulled = false;
-  scene.add(dome, flock, plane);
+  outdoors.add(dome, flock, plane);
 
   // Both are already in view when the game opens.
   const birds = new FlyBy(flock, { speed: 9, length: 130, height: 17, aside: 14, wait: [8, 20], start: 0.36 });

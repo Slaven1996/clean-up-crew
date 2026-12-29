@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { ABILITIES } from './abilities/index.js';
 import { moveWithCollisions } from './collision.js';
-import { SPAWN } from './world.js';
 
 const EYE_HEIGHT = 1.7;
 const RADIUS = 0.35;
@@ -10,9 +9,9 @@ const WALK_SPEED = 4.5;
 const RUN_SPEED = 7.5;
 
 export class Player {
-  constructor(camera, element, boxes) {
+  constructor(camera, element) {
     this.camera = camera;
-    this.boxes = boxes;
+    this.boxes = []; // what the player bumps into
     this.controls = new PointerLockControls(camera, element);
     this.keys = new Set();
     this.velocity = new THREE.Vector3();
@@ -22,12 +21,12 @@ export class Player {
     addEventListener('keyup', (event) => this.keys.delete(event.code));
     // A key released while the window is in the background never sends keyup.
     addEventListener('blur', () => this.keys.clear());
-    this.respawn();
   }
 
-  respawn() {
-    this.camera.position.set(SPAWN.x, EYE_HEIGHT, SPAWN.z);
-    this.camera.lookAt(...SPAWN.lookAt);
+  // `spawn` is a place's, as described in src/places/index.js.
+  respawn({ x, z, lookAt }) {
+    this.camera.position.set(x, EYE_HEIGHT, z);
+    this.camera.lookAt(...lookAt);
     this.velocity.set(0, 0, 0);
     for (const ability of this.abilities) ability.reset();
   }

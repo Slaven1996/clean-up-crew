@@ -84,8 +84,10 @@ export function install() {
 
 // The benchmark scene: clean every stain in turn with the tool made for it, always from
 // the same places.
-export async function play({ warmupMs, stainMs, frameMs }) {
+export async function play({ warmupMs, stainMs, frameMs, place }) {
   const { bench, game } = window;
+  if (place && !game.goTo?.(place)) console.warn(`No ${place} here, so this measures the first place`);
+  game.buyStainUpgrades?.(); // or tough stains would not give way
   const { camera, player, renderer, stains } = game;
   const Vector3 = camera.position.constructor;
 
@@ -96,12 +98,13 @@ export async function play({ warmupMs, stainMs, frameMs }) {
   // Count the whole frame: the game draws the street and the tool separately.
   renderer.info.autoReset = false;
 
-  const keys = { grime: 'Digit1', dirt: 'Digit2', spill: 'Digit3' };
+  // Commits from before there were places have only these three kinds.
+  const toolKey = game.toolKey ?? ((kind) => ({ grime: 'Digit1', dirt: 'Digit2', spill: 'Digit3' })[kind]);
   let key = null;
   const visit = (index) => {
     const { mesh, kind } = stains[index % stains.length];
-    if (key !== keys[kind]) {
-      key = keys[kind];
+    if (key !== toolKey(kind)) {
+      key = toolKey(kind);
       window.dispatchEvent(new KeyboardEvent('keydown', { code: key }));
     }
     const normal = new Vector3(0, 0, 1).applyQuaternion(mesh.quaternion);

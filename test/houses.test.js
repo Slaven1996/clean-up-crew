@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Vector3 } from 'three';
-import { HOUSES, houseFaces, reliefAreas } from '../src/houses.js';
-import { STAINS } from '../src/stains.js';
+import { houseFaces, reliefAreas } from '../src/houses.js';
+import { PLACES } from '../src/places/index.js';
 
-const faces = HOUSES.flatMap(houseFaces);
-const wallStains = STAINS.filter(({ facing }) => facing[1] === 0);
+// The places that list their `houses`.
+const streets = PLACES.filter(({ houses }) => houses)
+  .map(({ houses, stains, extraSpots }) => ({
+    faces: houses.flatMap(houseFaces),
+    wallSpots: [...stains, ...(extraSpots?.wall ?? [])].filter(({ facing }) => facing[1] === 0),
+  }));
 
 test('every stain on a wall lies flat, clear of doors, windows and trim', () => {
-  for (const { at, facing, size } of wallStains) {
+  for (const { faces, wallSpots } of streets) for (const { at, facing, size } of wallSpots) {
     const point = new Vector3(...at);
     const face = faces.find(({ origin, normal, right, width }) => {
       const offset = point.clone().sub(origin);
@@ -26,7 +30,7 @@ test('every stain on a wall lies flat, clear of doors, windows and trim', () => 
 });
 
 test('doors and windows fit inside their wall without touching', () => {
-  for (const { width, openings } of faces) {
+  for (const { width, openings } of streets.flatMap(({ faces }) => faces)) {
     openings.forEach((a, i) => {
       assert.ok(a.u0 > 0.3 && a.u1 < width - 0.3);
       for (const b of openings.slice(i + 1)) {

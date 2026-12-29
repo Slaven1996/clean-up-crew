@@ -1,42 +1,93 @@
-// The level: one street, the houses along it, a wall around the block. Units are metres.
+// The scene that every place is built in: the light, the sky and the city around it. What
+// stands in it comes from src/places/.
 import * as THREE from 'three';
-import { createHouses } from './houses.js';
 import { createSkyline } from './skyline.js';
-import { addStreet } from './street.js';
+import { createStains } from './stains.js';
+import { addBins, Trash, trashMaterials } from './trash.js';
 
-const HALF_WIDTH = 20;
-const HALF_DEPTH = 18;
+// A place can change any of these with `surroundings`.
+const SURROUNDINGS = {
+  outdoors: true, // false hides the sky, the birds and the skyline
+  haze: { color: '#b9d3de', from: 35, to: 80 }, // what things far away fade to
+  ambient: { sky: '#dcecf5', ground: '#8d8778', intensity: 2.1 },
+  sun: { color: '#fff0d2', intensity: 2.6, position: [-14, 24, 13] },
+};
 
-export const SPAWN = { x: -15, z: 1.5, lookAt: [2, 1.6, -4] };
+// Frees the graphics memory of everything in a group, except what every place shares.
+function clear(group) {
+  const shared = new Set(Object.values(trashMaterials()));
+  group.traverse((object) => {
+    object.geometry?.dispose();
+    if (object.isInstancedMesh) object.dispose();
+    for (const material of [object.material ?? []].flat()) {
+      if (shared.has(material)) continue;
+      for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
+      material.dispose();
+    }
+  });
+  group.clear();
+}
 
-export function createWorld() {
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#b9d3de');
-  scene.fog = new THREE.Fog('#b9d3de', 35, 80);
+export class World {
+  constructor() {
+    const { haze } = SURROUNDINGS;
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(haze.color);
+    this.scene.fog = new THREE.Fog(haze.color, haze.from, haze.to);
 
-  const boxes = []; // what the player bumps into
-  const solids = []; // what a tool can hit
+    this.outdoors = new THREE.Group();
+    this.outdoors.add(createSkyline(this.scene.fog.color));
+    this.ambient = new THREE.HemisphereLight();
+    this.sun = new THREE.DirectionalLight();
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.normalBias = 0.04;
+    Object.assign(this.sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 70 });
 
-  const houses = createHouses();
-  scene.add(...houses.meshes);
-  for (const collider of houses.colliders) {
-    solids.push(collider);
-    const { min, max } = new THREE.Box3().setFromObject(collider);
-    boxes.push({ minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z });
+    this.scenery = new THREE.Group();
+    this.mess = new THREE.Group();
+    this.scene.add(this.outdoors, this.scenery, this.mess, this.ambient, this.sun);
+
+    this.place = null;
+    this.boxes = []; // what the player bumps into
+    this.solids = []; // what a tool can hit
+    this.stains = [];
+    this.trash = null;
   }
 
-  addStreet({ scene, boxes, solids, halfWidth: HALF_WIDTH, halfDepth: HALF_DEPTH });
+  // Replaces the scenery. The mess comes separately, because one place can have many jobs.
+  build(place) {
+    if (place === this.place) return;
+    clear(this.scenery);
+    this.place = place;
+    this.boxes = [];
+    this.solids = [];
+    const parts = { scene: this.scenery, boxes: this.boxes, solids: this.solids };
+    place.build(parts);
+    addBins({ ...parts, bins: place.bins, dropOffs: place.dropOffs });
+    this.surround(place.surroundings);
+  }
 
-  scene.add(createSkyline(scene.fog.color));
+  surround(changes = {}) {
+    const { outdoors, haze, ambient, sun } = { ...SURROUNDINGS, ...changes };
+    this.outdoors.visible = outdoors;
+    this.scene.background.set(haze.color);
+    this.scene.fog.color.set(haze.color);
+    this.scene.fog.near = haze.from;
+    this.scene.fog.far = haze.to;
+    this.ambient.color.set(ambient.sky);
+    this.ambient.groundColor.set(ambient.ground);
+    this.ambient.intensity = ambient.intensity;
+    this.sun.color.set(sun.color);
+    this.sun.intensity = sun.intensity;
+    this.sun.position.set(...sun.position);
+  }
 
-  scene.add(new THREE.HemisphereLight('#dcecf5', '#8d8778', 2.1));
-  const sun = new THREE.DirectionalLight('#fff0d2', 2.6);
-  sun.position.set(-14, 24, 13);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.normalBias = 0.04;
-  Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 70 });
-  scene.add(sun);
-
-  return { scene, boxes, solids };
+  // Replaces the stains and the litter.
+  dirty({ stains, litter }, { limit, onBinned }) {
+    clear(this.mess);
+    this.stains = createStains(stains);
+    for (const stain of this.stains) this.mess.add(stain.mesh);
+    this.trash = new Trash({ scene: this.mess, solids: this.solids, litter, limit, onBinned });
+  }
 }

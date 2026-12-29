@@ -37,6 +37,7 @@ const { values: options } = parseArgs({
     before: { type: 'string' },
     runs: { type: 'string', default: '3' },
     gpu: { type: 'string', default: 'both' },
+    place: { type: 'string' },
     headless: { type: 'boolean', default: process.platform === 'linux' && !process.env.DISPLAY },
   },
 });
@@ -99,7 +100,7 @@ async function measure(url, gpu) {
     await page.addInitScript(install);
     await page.goto(url);
     await page.waitForFunction(() => window.game && window.bench.loadMs);
-    const sample = await page.evaluate(play, SCENE);
+    const sample = await page.evaluate(play, { ...SCENE, place: options.place });
     if (errors.length) throw new Error(`The game reported an error: ${errors[0]}`);
     if (sample.scrubbed < sample.stains) {
       console.warn(`Warning: only ${sample.scrubbed} of ${sample.stains} stains were cleaned, so this run did less work than usual.`);

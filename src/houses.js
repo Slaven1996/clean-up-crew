@@ -1,5 +1,6 @@
-// The four houses. Everything that shares a material is merged into one mesh, so all
-// the houses together take five draw calls. Units are metres.
+// Builds houses. Everything that shares a material is merged into one mesh, so all the
+// houses of a place together take five draw calls. Units are metres. A place lists its own
+// houses, as src/places/homeStreet.js does.
 import * as THREE from 'three';
 import { Color, Vector3 } from 'three';
 import { createHouseTextures, OPENING_CELLS } from './houseTextures.js';
@@ -17,15 +18,6 @@ const UP = new Vector3(0, 1, 0);
 const TRIM = '#e4dfd2';
 const METAL = '#50565b';
 const STONE = '#a7a499';
-
-// `door` and `windows` are distances along the front from the middle of the house, in
-// the direction of x. They leave room for the stains, which test/houses.test.js checks.
-export const HOUSES = [
-  { x: -10, z: -12, w: 9, d: 8, h: 5, wall: 'brick', tint: '#ffffff', roof: '#a3abb8', paint: '#2f5a68', door: -0.6, windows: [-3.1, 3.5], chimney: 2.6 },
-  { x: 8, z: -12, w: 10, d: 8, h: 4.4, wall: 'plaster', tint: '#f3e6c8', roof: '#d98a68', paint: '#4d6b4a', door: 0.6, windows: [-3.8, 3.2], chimney: -3 },
-  { x: -8, z: 12, w: 10, d: 8, h: 4.4, wall: 'plaster', tint: '#dfe5df', roof: '#b58876', paint: '#8c3a30', door: 0.6, windows: [-3.8, 3.2], chimney: 3 },
-  { x: 10, z: 12, w: 9, d: 8, h: 5, wall: 'brick', tint: '#eed9cd', roof: '#979da6', paint: '#3a4560', door: 0, windows: [-2.9, 2.9], chimney: -2.6 },
-];
 
 // A wall seen from outside: `origin` is its bottom left corner and `right` runs along it.
 function createFace(house, normal, width) {
@@ -285,31 +277,32 @@ function addRidgeAndChimney(parts, house) {
   }
 }
 
-// Returns the visible meshes, and one plain box per house for the tools to hit. The boxes
-// are never drawn. They keep the walls flat for cleaning, and quick to test against.
-export function createHouses() {
+// Adds `houses` to a place, with one plain box per house for the player and the tools to
+// hit. The boxes are never drawn. They keep the walls flat for cleaning, and quick to test
+// against.
+export function addHouses({ scene, boxes, solids, houses }) {
   const textures = createHouseTextures();
   const parts = Object.fromEntries(
     ['brick', 'plaster', 'roof', 'openings', 'trim'].map((name) => [name, new Builder()]),
   );
-  for (const house of HOUSES) {
+  for (const house of houses) {
     for (const face of houseFaces(house)) addWall(parts, house, face);
     addRoof(parts, house);
     addRidgeAndChimney(parts, house);
   }
 
-  const meshes = Object.entries(parts).map(([name, part]) => {
+  for (const [name, part] of Object.entries(parts)) {
     const material = new THREE.MeshLambertMaterial({ map: textures[name] ?? null, vertexColors: true });
     const mesh = new THREE.Mesh(part.build(), material);
     mesh.castShadow = mesh.receiveShadow = true;
-    return mesh;
-  });
+    scene.add(mesh);
+  }
 
-  const colliders = HOUSES.map(({ x, z, w, d, h }) => {
+  for (const { x, z, w, d, h } of houses) {
     const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d));
     box.position.set(x, h / 2, z);
     box.updateMatrixWorld();
-    return box;
-  });
-  return { meshes, colliders };
+    solids.push(box);
+    boxes.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+  }
 }
