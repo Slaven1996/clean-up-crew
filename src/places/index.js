@@ -21,9 +21,11 @@
 import { backAlley } from './backAlley.js';
 import { homeStreet } from './homeStreet.js';
 import { marketSquare } from './marketSquare.js';
+import { subwayStation } from './subwayStation.js';
 
 export const PLACES = [
   homeStreet,
   backAlley,
   marketSquare,
+  subwayStation,
 ];
