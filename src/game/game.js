@@ -16,6 +16,7 @@ export class Game {
     this.progress = new Progress(this.events, storage);
     this.kit = createKit(this.progress); // the tools and the bag, with their upgrades
     this.places = PLACES;
+    this.jobTypes = JOB_TYPES;
     this.job = null;
     this.events.on('upgrade-bought', () => {
       this.kit = createKit(this.progress);
@@ -29,7 +30,7 @@ export class Game {
 
   // The jobs that a place offers now.
   jobsAt(place) {
-    return JOB_TYPES.filter((type) => type.isOpen(place, this.progress));
+    return this.jobTypes.filter((type) => type.isOpen(place, this.progress));
   }
 
   // Where the player was last time, or the first place.

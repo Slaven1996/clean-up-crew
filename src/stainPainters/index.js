@@ -10,17 +10,21 @@
 //   wet      mirrors the sky while playing (optional)
 //   details(random, stamp)  puts small solid things on top, such as leaves (optional)
 import dirt from './dirt.js';
+import graffiti from './graffiti.js';
+import grease from './grease.js';
 import grime from './grime.js';
+import mud from './mud.js';
+import rust from './rust.js';
 import spill from './spill.js';
+import syrup from './syrup.js';
 
 export const PAINTERS = {
   dirt,
+  graffiti,
+  grease,
   grime,
+  mud,
+  rust,
   spill,
-  // These borrow another look until they have a file of their own.
-  grease: grime,
-  graffiti: grime,
-  mud: dirt,
-  rust: grime,
-  syrup: spill,
+  syrup,
 };
