@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { SOUNDS } from '../src/sounds.js';
+import { PAID_EVENTS } from '../src/config/rewards.js';
 import { TOOLS } from '../src/config/tools.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -13,6 +14,16 @@ test('every sound has a file and every file is used', () => {
 
 test('every tool has a sound', () => {
   for (const { id } of TOOLS) assert.ok(Object.values(SOUNDS).some((sound) => sound.tool === id), id);
+});
+
+test('every sound and pop-up waits for an event that exists', () => {
+  const events = read('../src/game/events.js');
+  const used = [...PAID_EVENTS, ...Object.values(SOUNDS).flatMap(({ on }) => on ?? [])];
+  for (const name of used) assert.match(events, new RegExp(`^//   ${name} `, 'm'));
+});
+
+test('every loop says how long it is', () => {
+  for (const [name, { on, seconds }] of Object.entries(SOUNDS)) assert.ok(on || seconds > 0, name);
 });
 
 test('every sound file is credited, with a link to its source', () => {

@@ -126,7 +126,11 @@ export async function play({ warmupMs, stainMs, frameMs, place }) {
       renderer.info.reset();
       stains.forEach((stain, i) => {
         if (stain.mask.progress > 0.01) scrubbed.add(i);
-        if (stain.mask.progress > 0.8) stain.reset(); // never finish the level
+        if (stain.mask.progress <= 0.8) return;
+        stain.reset(); // never finish the level
+        // Show the reward for a clean stain all the same. Older commits have none.
+        game.progress?.earn(10);
+        game.game?.events?.emit('stain-cleaned', { kind: stain.kind, pay: 10, at: stain.mesh.position });
       });
       if (elapsed < warmupMs) {
         visit(Math.floor((elapsed / warmupMs) * stains.length)); // load everything once
