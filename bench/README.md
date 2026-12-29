@@ -17,6 +17,7 @@ It prints a Markdown table to paste into a pull request, and saves the numbers i
 | `--runs=<number>` | Runs for each side. The table shows the median. Default: 3 |
 | `--gpu=default`, `high` or `none` | Measure on one GPU only. `high` asks Chrome for the faster GPU in a laptop with two, and `none` turns the GPU off. By default it measures `default` and `high`. |
 | `--place=<id>` | Measure another place, by its `id` in `src/places/`. A commit without that place is measured in its first place. |
+| `--job=<id>` | Measure another kind of job, by its `id` in `src/jobs/`, at its largest. A commit without it is measured with the usual job. |
 | `--headless` | Don't open a window. This is the default on Linux without a display. |
 
 Set the `CHROME_PATH` environment variable if Chrome or Chromium is not in its usual place.
