@@ -8,5 +8,10 @@
 //   refresh()  called whenever the screen is about to show
 // Call `play()` after a click that should close the screens and go on playing, such as one
 // that starts a job. Import the screen's own .css file from its .js file.
+import { createMap } from './map.js';
+import { createShop } from './shop.js';
+
 export const SCREENS = [
+  createMap,
+  createShop,
 ];
